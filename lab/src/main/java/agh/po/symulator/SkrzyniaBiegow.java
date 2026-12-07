@@ -12,16 +12,28 @@ public class SkrzyniaBiegow extends Komponent {
 
     public SkrzyniaBiegow(String producent, String model, int iloscBiegow, Sprzeglo sprzeglo) {
         super(producent, model);
+        if (iloscBiegow < 1 || iloscBiegow >= przelozenia.length) {
+            throw new IllegalArgumentException(
+                    "Ilość biegów musi być z zakresu 1-" + (przelozenia.length - 1) + ", podano: " + iloscBiegow);
+        }
         this.iloscBiegow = iloscBiegow;
         this.sprzeglo = sprzeglo;
         this.aktualnyBieg = 0;
     }
 
-    public void zwiekszBieg() {
-        if (this.aktualnyBieg < this.iloscBiegow) this.aktualnyBieg++;
-
+    private void sprawdzSprzeglo() {
+        if (!sprzeglo.StanSprzegla()) {
+            throw new IllegalStateException("Nie można zmienić biegu bez wciśniętego sprzęgła");
+        }
     }
+
+    public void zwiekszBieg() {
+        sprawdzSprzeglo();
+        if (this.aktualnyBieg < this.iloscBiegow) this.aktualnyBieg++;
+    }
+
     public void zmniejszBieg() {
+        sprawdzSprzeglo();
         if (this.aktualnyBieg > 0) this.aktualnyBieg--;
     }
 

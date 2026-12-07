@@ -19,7 +19,9 @@ public class Main {
         sprzeglo.zwolnij();
         System.out.println(samochod);
 
+        sprzeglo.wcisnij();
         skrzynia.zmniejszBieg();
+        sprzeglo.zwolnij();
         pozycja.aktualizujPozycje(10, 5);
         System.out.println(samochod);
 
