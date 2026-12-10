@@ -1,6 +1,6 @@
 package agh.po.symulator;
 
-public class test {
+public class SymulacjaJazdy {
     public static void main(String[] args) {
         Pozycja p = new Pozycja(0, 0);
         Pozycja cel = new Pozycja(30, 40);
