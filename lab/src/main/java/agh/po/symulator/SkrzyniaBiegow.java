@@ -22,7 +22,7 @@ public class SkrzyniaBiegow extends Komponent {
     }
 
     private void sprawdzSprzeglo() {
-        if (!sprzeglo.StanSprzegla()) {
+        if (!sprzeglo.stanSprzegla()) {
             throw new IllegalStateException("Nie można zmienić biegu bez wciśniętego sprzęgła");
         }
     }

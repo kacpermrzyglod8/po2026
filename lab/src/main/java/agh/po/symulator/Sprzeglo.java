@@ -13,7 +13,7 @@ public class Sprzeglo extends Komponent {
     public void zwolnij() {
         this.stanSprzegla = false;
     }
-    public boolean StanSprzegla() {
+    public boolean stanSprzegla() {
         return stanSprzegla;
     }
 }

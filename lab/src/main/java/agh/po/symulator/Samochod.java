@@ -31,7 +31,7 @@ public class Samochod {
     public String toString() {
         return "Samochód: obroty silnika = " + silnik.getObroty()
                 + ", bieg = " + skrzynia.getAktBieg()
-                + ", sprzęgło wciśnięte = " + skrzynia.getSprzeglo().StanSprzegla()
+                + ", sprzęgło wciśnięte = " + skrzynia.getSprzeglo().stanSprzegla()
                 + ", " + aktualnaPozycja.getPozycja();
     }
 }
