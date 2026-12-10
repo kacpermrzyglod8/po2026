@@ -1,10 +1,10 @@
 @startuml
 left to right direction
 
-actor "Ogrodnik" as Ogrodnik
-actor "Zegar symulacji" as Zegar <<system>>
+actor "Użytkownik" as User
+actor "Symulator" as Symulator <<system>>
 
-package "Symulator szklarni" {
+package "System szklarni" {
 
     package "Konfiguracja szklarni" {
         usecase "Ustaw rozmiar szklarni" as UC_Rozmiar
@@ -42,21 +42,21 @@ package "Symulator szklarni" {
     }
 }
 
-Ogrodnik --> UC_Rozmiar
-Ogrodnik --> UC_Pola
-Ogrodnik --> UC_Uprawa
-Ogrodnik --> UC_Baza
-Ogrodnik --> UC_DodajRosline
-Ogrodnik --> UC_Odczyty
-Ogrodnik --> UC_Zbiornik
-Ogrodnik --> UC_Tryb
-Ogrodnik --> UC_Reczne
-Ogrodnik --> UC_Koszty
-Ogrodnik --> UC_Cennik
+User --> UC_Rozmiar
+User --> UC_Pola
+User --> UC_Uprawa
+User --> UC_Baza
+User --> UC_DodajRosline
+User --> UC_Odczyty
+User --> UC_Zbiornik
+User --> UC_Tryb
+User --> UC_Reczne
+User --> UC_Koszty
+User --> UC_Cennik
 
-Zegar --> UC_Nawadnianie
-Zegar --> UC_Oswietlenie
-Zegar --> UC_Wentylacja
+Symulator --> UC_Nawadnianie
+Symulator --> UC_Oswietlenie
+Symulator --> UC_Wentylacja
 
 UC_Uprawa .> UC_WybierzRosline : <<include>>
 UC_Nawadnianie .> UC_Czujniki : <<include>>
