@@ -31,7 +31,7 @@ urządzenia: (włacz wyłącz lub, regulowane) - KAŻÐE POBIERA X PRĄDU X WODY
     -lampa
     -opcjonalnie: syrena pożarowa (jakiś plik audio gra jak test pożaru)
 
-wentylacja:     (włącz wyłącz)
+wentylacja:  (włącz wyłącz)
     -moc nawiewu
     -pobór prądu
     -automatyczne lub ręczne sterowanie wentylacją
