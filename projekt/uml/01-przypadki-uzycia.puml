@@ -1,38 +1,67 @@
 @startuml
 left to right direction
 
-' TODO: zastąpcie "Użytkownik" właściwą nazwą aktora (np. Klient, Pracownik,
-' Administrator...) i dodajcie kolejnych aktorów, jeśli ich macie więcej.
-actor "Użytkownik" as User
+actor "Ogrodnik" as Ogrodnik
+actor "Zegar symulacji" as Zegar <<system>>
 
-package "Nazwa waszej aplikacji" {
+package "Symulator szklarni" {
 
-    ' TODO: to są tylko przykładowe, generyczne przypadki użycia.
-    ' Zastąpcie je / dopiszcie własne, dopasowane do waszego tematu projektu.
-    usecase "Zaloguj się" as UC_Login
-    usecase "Przeglądaj dane" as UC_Browse
-    usecase "Dodaj nowy element" as UC_Add
-    usecase "Edytuj istniejący element" as UC_Edit
-    usecase "Usuń element" as UC_Delete
+    package "Konfiguracja szklarni" {
+        usecase "Ustaw rozmiar szklarni" as UC_Rozmiar
+        usecase "Podziel szklarnię na pola" as UC_Pola
+        usecase "Przypisz uprawę do pola" as UC_Uprawa
+    }
 
-    User --> UC_Login
-    User --> UC_Browse
-    User --> UC_Add
-    User --> UC_Edit
-    User --> UC_Delete
+    package "Baza roślin" {
+        usecase "Przeglądaj bazę roślin" as UC_Baza
+        usecase "Dodaj własną roślinę" as UC_DodajRosline
+        usecase "Wybierz roślinę z bazy" as UC_WybierzRosline
+    }
 
-    ' Przykład relacji <<include>> — UC_Add zawsze wymaga bycia zalogowanym.
-    UC_Add .> UC_Login : <<include>>
-    UC_Edit .> UC_Login : <<include>>
-    UC_Delete .> UC_Login : <<include>>
+    package "Monitoring" {
+        usecase "Podejrzyj odczyty czujników" as UC_Odczyty
+        usecase "Sprawdź poziom wody w zbiorniku" as UC_Zbiornik
+    }
+
+    package "Sterowanie automatyczne" {
+        usecase "Steruj nawadnianiem" as UC_Nawadnianie
+        usecase "Steruj oświetleniem" as UC_Oswietlenie
+        usecase "Steruj wentylacją" as UC_Wentylacja
+        usecase "Odczytaj czujniki" as UC_Czujniki
+        usecase "Uruchom alarm pożarowy" as UC_Alarm
+    }
+
+    package "Sterowanie ręczne" {
+        usecase "Przełącz tryb auto/ręczny" as UC_Tryb
+        usecase "Włącz/wyłącz urządzenie ręcznie" as UC_Reczne
+    }
+
+    package "Koszty" {
+        usecase "Wyświetl podsumowanie kosztów" as UC_Koszty
+        usecase "Ustaw cennik (prąd, woda)" as UC_Cennik
+    }
 }
 
-' Wskazówki:
-' - left to right direction układa aktorów po lewej, przypadki po prawej
-'   (czytelniejsze przy więcej niż 1 aktorze).
-' - <<include>> = przypadek ZAWSZE wywołuje inny jako swoją część.
-' - <<extend>> = przypadek OPCJONALNIE rozszerza inny, tylko w pewnych warunkach.
-' - Grupujcie powiązane przypadki użycia w podpakiety (package "Nazwa grupy" { ... }),
-'   jeśli macie ich więcej niż 5-6 — tak jak w materiale z zajęć (system biblioteczny).
+Ogrodnik --> UC_Rozmiar
+Ogrodnik --> UC_Pola
+Ogrodnik --> UC_Uprawa
+Ogrodnik --> UC_Baza
+Ogrodnik --> UC_DodajRosline
+Ogrodnik --> UC_Odczyty
+Ogrodnik --> UC_Zbiornik
+Ogrodnik --> UC_Tryb
+Ogrodnik --> UC_Reczne
+Ogrodnik --> UC_Koszty
+Ogrodnik --> UC_Cennik
+
+Zegar --> UC_Nawadnianie
+Zegar --> UC_Oswietlenie
+Zegar --> UC_Wentylacja
+
+UC_Uprawa .> UC_WybierzRosline : <<include>>
+UC_Nawadnianie .> UC_Czujniki : <<include>>
+UC_Oswietlenie .> UC_Czujniki : <<include>>
+UC_Wentylacja .> UC_Czujniki : <<include>>
+UC_Alarm .> UC_Czujniki : <<extend>>\n(wykryto dym)
 
 @enduml
