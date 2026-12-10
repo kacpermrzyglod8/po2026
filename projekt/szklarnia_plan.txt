@@ -1,0 +1,65 @@
+SZKLARNIA
+Co trzeba na 100%: Automatyczne nawadnianie, oświetlenie i wentylacja w zależności od odczytów czujników i rodzaju uprawy
+
+ogólne:
+    -symulowanie zachowania czujnika (czujnik zczytuje stan z symulacji) np. getter czujnikTemperatury()
+    -rozmiar szklarni
+    -podział upraw w szklarni
+    -Podsumowanie kosztów uprawy (prąd plus woda + utrzymianie rozmiaru szklarni ew.pracownicy)
+
+chain pracy urządzeń:
+    streownik -> czujnik
+    czujnik -> sterownik
+    sterownik -> urządzenie wykonujące
+    urządznie wykonujące -> ACK do sterownika(działa nie działa
+
+czujniki:
+    -czujnik temperatury w szklarni
+    -czujnik temperatury gleby
+    -czujnik wilgotność gleby
+    -czujnik PAR (nasłonecznienia)
+    -czujnik wilgotności powietrza
+    -czujnik telnu/dwutlenku węgla
+    -czujnik dymu (przeciwopożarowy)
+    -czujnik poziomu wodu w zbiorniku
+    -opcjonalnie: pomiary stanu rósliny
+
+urządzenia: (włacz wyłącz lub, regulowane) - KAŻÐE POBIERA X PRĄDU X WODY
+    -pompa wody (to co jest włączone, pobiera ileś wody i pompa musi sumarycznie ileś zapewnić)
+    -zraszacze
+    -wentylator
+    -lampa
+    -opcjonalnie: syrena pożarowa (jakiś plik audio gra jak test pożaru)
+
+wentylacja:     (włącz wyłącz)
+    -moc nawiewu
+    -pobór prądu
+    -automatyczne lub ręczne sterowanie wentylacją
+
+baza roślin(wczytuje przy odpaleniu):
+    -Nazwa
+    -Gatunek
+    -Preferowane warunki glebowe
+    -Potrzebna ilość nasłonecznienia (dzienna/co x dni)
+    -Potrzebna ilość nawodnienia (dzienna/co x dni)
+    -Czas potrzebny na wyrośnięcie
+    -utrzymanie rośliny( podlewanie itd)
+    -baza użytkownika osobno -> dodane rośliny
+
+Zbiornik wody:
+    -Wartość maksymalna
+    -Wartość minimalna
+    -Wartość obecna
+
+prąd:
+    -Zasilanie on off pobór prądu
+    -koszt kWh
+    -skrzynka z bezpiecznikami
+
+
+dokumentacja:
+    -jakaś extrenal biblioteka musi być w dokumentacji
+    -puml
+
+Wygląd:
+    -Szklarnia - siatka z polami
