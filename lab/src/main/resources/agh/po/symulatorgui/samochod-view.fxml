@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TitledPane?>
@@ -16,15 +17,15 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml">
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="agh.po.symulatorgui.SamochodController">
 
     <!-- ===== LEWA / ŚRODKOWA CZĘŚĆ: MAPA ===== -->
     <center>
         <Pane fx:id="mapa"
               style="-fx-background-image: url('/images/dywan.jpg'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;">
             <ImageView fx:id="autoIcon" layoutX="100" layoutY="100"
-                       fitWidth="120" preserveRatio="true"
-                       style="-fx-cursor: hand;">
+                       fitWidth="120" preserveRatio="true">
                 <image>
                     <Image url="@/images/car.png"/>
                 </image>
@@ -40,8 +41,12 @@
                 <Insets top="15" right="15" bottom="15" left="15"/>
             </padding>
 
-            <Label fx:id="tytulLabel" text="Kliknij samochód na mapie"
+            <Label fx:id="tytulLabel" text="Samochód"
                    style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+            <!-- Wybór samochodu -->
+            <ComboBox fx:id="samochodComboBox" promptText="Wybierz samochód"
+                      maxWidth="Infinity"/>
 
             <!-- Parametry bieżące -->
             <GridPane hgap="10" vgap="6">
@@ -61,8 +66,8 @@
                 <Label fx:id="pozycjaLabel" text="-" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
             </GridPane>
 
-            <!-- Dane podzespołów (zwijane) -->
-            <TitledPane text="Podzespoły" expanded="false">
+            <!-- Dane podzespołów -->
+            <TitledPane text="Podzespoły" collapsible="false">
                 <GridPane hgap="10" vgap="6">
                     <columnConstraints>
                         <ColumnConstraints minWidth="80"/>
@@ -86,16 +91,16 @@
             <!-- Sterowanie -->
             <VBox fx:id="panelSterowania" spacing="8">
                 <HBox spacing="8">
-                    <Button text="Włącz"  maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                    <Button text="Wyłącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="wlaczButton" onAction="#onWlaczButton" text="Włącz"  maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="wylaczButton" onAction="#onWylaczButton" text="Wyłącz" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 </HBox>
                 <HBox spacing="8">
-                    <Button text="Bieg −" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                    <Button text="Bieg +" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="biegMinusButton" onAction="#onBiegMinusButton" text="Bieg −" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="biegPlusButton" onAction="#onBiegPlusButton" text="Bieg +" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 </HBox>
-                <ToggleButton fx:id="sprzegloBtn" text="Sprzęgło (wciśnij)"
+                <ToggleButton fx:id="sprzegloButton" onAction="#onSprzegloButton" text="Sprzęgło (wciśnij)"
                               maxWidth="Infinity"/>
-                <Button text="Gaz" maxWidth="Infinity"/>
+                <Button fx:id="gazButton" onAction="#onGazButton" text="Gaz" maxWidth="Infinity"/>
             </VBox>
 
             <Label fx:id="komunikat" wrapText="true" style="-fx-text-fill: #c0392b;"/>
