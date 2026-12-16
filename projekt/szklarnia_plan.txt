@@ -63,3 +63,50 @@ dokumentacja:
 
 Wygląd:
     -Szklarnia - siatka z polami
+
+USTALENIA (16.12.2026) - w razie sprzeczności ważniejsze niż lista powyżej
+
+symulacja:
+    -symulacja środowiska jest częścią aplikacji (klasa w modelu), nie aktorem
+    -cykl sterowania uruchamia aktor "Zegar" co krok czasu
+    -urządzenia wpływają na środowisko (np. zraszacz podnosi wilgotność gleby)
+
+urządzenia:
+    -wszystkie: włącz/wyłącz
+    -wentylator i lampa dodatkowo: moc 0-100%
+    -wentylator działa jak klimatyzator: grzeje i chłodzi, reguluje temperaturę powietrza (bez osobnego grzejnika)
+    -brak ACK -> stan AWARIA + alert, użytkownik naprawia przyciskiem
+    -awarie może losować symulacja
+
+podział:
+    -osobno dla każdego pola: czujniki gleby, czujnik PAR, zraszacz, lampa
+    -wspólne dla szklarni: powietrze, wentylacja, dym, zbiornik wody
+
+różne wymagania upraw co do powietrza:
+    -sterownik celuje w część wspólną zakresów wszystkich upraw
+    -brak części wspólnej -> ostrzeżenie przy przypisywaniu uprawy do pola
+
+uprawy:
+    -mają postęp wzrostu i kondycję, kondycja spada w złych warunkach
+
+prąd:
+    -jeden limit mocy dla całej szklarni
+    -przekroczenie -> bezpiecznik wyłącza wszystkie urządzenia, użytkownik włącza go ręcznie
+
+koszty:
+    -prąd + woda według cennika + stała opłata dzienna zależna od rozmiaru szklarni
+    -bez pracowników
+
+dym:
+    -alarm wyłącza wentylator i lampy, użytkownik kasuje alarm
+
+zbiornik wody:
+    -użytkownik dolewa wodę przyciskiem
+    -poniżej minimum pompa się blokuje + alert
+
+zapis danych (JSON, biblioteka Gson):
+    -dane użytkownika nie znikają po wyłączeniu programu: zapis przy zamknięciu, wczytanie przy starcie
+    -szklarnia.json: rozmiar, pola, uprawy (wzrost, kondycja), urządzenia, zbiornik, cennik i koszty
+    -moje-rosliny.json: rośliny dodane przez użytkownika
+    -rosliny-domyslne.json: domyślna baza roślin dołączona do programu, tylko do odczytu
+    -użytkownik widzi obie bazy roślin jako jedną listę

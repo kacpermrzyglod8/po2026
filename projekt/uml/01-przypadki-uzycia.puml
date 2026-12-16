@@ -1,8 +1,18 @@
 @startuml
+<style>
+document {
+    Margin 20 80 20 80
+}
+</style>
+
 left to right direction
+skinparam defaultFontSize 15
+skinparam ArrowFontSize 14
+skinparam nodesep 12
+skinparam ranksep 50
 
 actor "Użytkownik" as User
-actor "Symulator" as Symulator <<system>>
+actor "Zegar" as Zegar <<system>>
 
 package "System szklarni" {
 
@@ -21,6 +31,7 @@ package "System szklarni" {
     package "Monitoring" {
         usecase "Podejrzyj odczyty czujników" as UC_Odczyty
         usecase "Sprawdź poziom wody w zbiorniku" as UC_Zbiornik
+        usecase "Dolej wodę do zbiornika" as UC_Dolej
     }
 
     package "Sterowanie automatyczne" {
@@ -31,14 +42,29 @@ package "System szklarni" {
         usecase "Uruchom alarm pożarowy" as UC_Alarm
     }
 
+    package "Symulacja" {
+        usecase "Upływ czasu" as UC_Czas
+    }
+
     package "Sterowanie ręczne" {
         usecase "Przełącz tryb auto/ręczny" as UC_Tryb
         usecase "Włącz/wyłącz urządzenie ręcznie" as UC_Reczne
     }
 
+    package "Awarie i bezpieczeństwo" {
+        usecase "Napraw urządzenie" as UC_Napraw
+        usecase "Włącz bezpiecznik" as UC_Bezpiecznik
+        usecase "Skasuj alarm pożarowy" as UC_KasujAlarm
+    }
+
     package "Koszty" {
         usecase "Wyświetl podsumowanie kosztów" as UC_Koszty
         usecase "Ustaw cennik (prąd, woda)" as UC_Cennik
+    }
+
+    package "Dane" {
+        usecase "Wczytaj zapisane dane\n(przy starcie)" as UC_Wczytaj
+        usecase "Zapisz dane\n(przy zamknięciu)" as UC_Zapisz
     }
 }
 
@@ -49,19 +75,30 @@ User --> UC_Baza
 User --> UC_DodajRosline
 User --> UC_Odczyty
 User --> UC_Zbiornik
+User --> UC_Dolej
 User --> UC_Tryb
 User --> UC_Reczne
+User --> UC_Napraw
+User --> UC_Bezpiecznik
+User --> UC_KasujAlarm
 User --> UC_Koszty
 User --> UC_Cennik
+User --> UC_Wczytaj
+User --> UC_Zapisz
 
-Symulator --> UC_Nawadnianie
-Symulator --> UC_Oswietlenie
-Symulator --> UC_Wentylacja
+UC_Czas <-- Zegar
+UC_Nawadnianie <-- Zegar
+UC_Oswietlenie <-- Zegar
+UC_Wentylacja <-- Zegar
 
 UC_Uprawa .> UC_WybierzRosline : <<include>>
-UC_Nawadnianie .> UC_Czujniki : <<include>>
-UC_Oswietlenie .> UC_Czujniki : <<include>>
-UC_Wentylacja .> UC_Czujniki : <<include>>
-UC_Alarm .> UC_Czujniki : <<extend>>\n(wykryto dym)
+UC_Czujniki <.. UC_Nawadnianie : <<include>>
+UC_Czujniki <.. UC_Oswietlenie : <<include>>
+UC_Czujniki <.. UC_Wentylacja : <<include>>
+UC_Czujniki <.. UC_Alarm : <<extend>>\n(wykryto dym)
+
+' niewidoczne linie: tylko ustawiają automatykę w prawej kolumnie
+UC_Zbiornik -[hidden]-> UC_Czujniki
+UC_Koszty -[hidden]-> UC_Czas
 
 @enduml
