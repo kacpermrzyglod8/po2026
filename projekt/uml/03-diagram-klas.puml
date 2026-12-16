@@ -1,0 +1,504 @@
+@startuml
+title Diagram klas - System szklarni (model)\nwarstwa GUI: 03-diagram-klas-gui.puml
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 25
+skinparam ranksep 60
+set separator none
+
+' =====================================================================
+'  MODEL - logika szklarni, nic nie wie o JavaFX
+' =====================================================================
+
+package "szklarnia" {
+
+    class Szklarnia {
+        - int szerokosc
+        - int wysokosc
+        - double powierzchniaPolaM2
+        - List<Pole> pola
+        - Powietrze powietrze
+        - List<Czujnik> czujnikiWspolne
+        - Wentylator wentylator
+        - Pompa pompa
+        - Syrena syrena
+        - ZbiornikWody zbiornik
+        - Bezpiecznik bezpiecznik
+        - Sterownik sterownik
+        - Symulacja symulacja
+        - BazaRoslin bazaRoslin
+        - LicznikKosztow koszty
+        - List<Obserwator> obserwatorzy
+        + Szklarnia(bazaRoslin: BazaRoslin)
+        + ustawRozmiar(szerokosc: int, wysokosc: int): void
+        + przypiszUprawe(x: int, y: int, nazwaRosliny: String): void
+        + dodajRosline(nazwa: String, gatunek: String, wymagania: Wymagania): void
+        + wykonajKrok(): void
+        + dolejWode(ilosc: double): void
+        + przelaczTryb(tryb: TrybPracy): void
+        + przelaczUrzadzenie(u: Urzadzenie): void
+        + napraw(u: Urzadzenie): void
+        + wlaczBezpiecznik(): void
+        + skasujAlarmPozarowy(): void
+        + ustawCennik(cennik: Cennik): void
+        + getPole(x: int, y: int): Pole
+        + getWszystkieUrzadzenia(): List<Urzadzenie>
+        + getPowierzchniaM2(): double
+        + subskrybujObserwatora(o: Obserwator): void
+        - powiadomObserwatorow(): void
+    }
+
+    class Pole {
+        - int x
+        - int y
+        - double wilgotnoscGleby
+        - double temperaturaGleby
+        - double swiatloPAR
+        - Uprawa uprawa
+        - Zraszacz zraszacz
+        - Lampa lampa
+        - List<Czujnik> czujniki
+        + posadz(roslina: Roslina): void
+        + usunUprawe(): void
+        + czyPuste(): boolean
+    }
+
+    class Powietrze {
+        - double temperatura
+        - double wilgotnosc
+        - double stezenieCO2
+        - double poziomDymu
+    }
+
+    interface Obserwator {
+        + aktualizuj(): void
+    }
+}
+
+package "szklarnia.rosliny" {
+
+    class BazaRoslin {
+        - List<Roslina> domyslne
+        - List<Roslina> uzytkownika
+        - RoslinyZapis zapis
+        + BazaRoslin(zapis: RoslinyZapis)
+        + wszystkie(): List<Roslina>
+        + znajdz(nazwa: String): Roslina
+        + dodajWlasna(nazwa: String, gatunek: String, wymagania: Wymagania): void
+        - czyIstnieje(nazwa: String): boolean
+        - czyPoprawne(wymagania: Wymagania): boolean
+    }
+
+    class Roslina {
+        - String nazwa
+        - String gatunek
+        - Wymagania wymagania
+        + Roslina(nazwa: String, gatunek: String, wymagania: Wymagania)
+        + getNazwa(): String
+        + getWymagania(): Wymagania
+    }
+
+    class Wymagania {
+        - Zakres temperaturaPowietrza
+        - Zakres wilgotnoscPowietrza
+        - Zakres wilgotnoscGleby
+        - Zakres temperaturaGleby
+        - double dziennaDawkaPAR
+        - int czasWzrostuDni
+    }
+
+    class Zakres {
+        - double min
+        - double max
+        + zawiera(wartosc: double): boolean
+        + czescWspolna(inny: Zakres): Zakres
+        + czyPoprawny(): boolean
+    }
+
+    class Uprawa {
+        - Roslina roslina
+        - double postepWzrostu
+        - double kondycja
+        + rosnij(pole: Pole, powietrze: Powietrze): void
+        + czyGotowa(): boolean
+    }
+
+    class NiepoprawnaRoslinaException {
+        + NiepoprawnaRoslinaException(powod: String)
+    }
+}
+
+package "szklarnia.czujniki" {
+
+    abstract class Czujnik {
+        + {abstract} odczytaj(): double
+    }
+
+    class CzujnikTemperaturyPowietrza {
+        - Powietrze powietrze
+        + odczytaj(): double
+    }
+    class CzujnikWilgotnosciPowietrza {
+        - Powietrze powietrze
+        + odczytaj(): double
+    }
+    class CzujnikCO2 {
+        - Powietrze powietrze
+        + odczytaj(): double
+    }
+    class CzujnikDymu {
+        - Powietrze powietrze
+        + odczytaj(): double
+        + czyWykrytoDym(): boolean
+    }
+    class CzujnikPoziomuWody {
+        - ZbiornikWody zbiornik
+        + odczytaj(): double
+    }
+    class CzujnikTemperaturyGleby {
+        - Pole pole
+        + odczytaj(): double
+    }
+    class CzujnikWilgotnosciGleby {
+        - Pole pole
+        + odczytaj(): double
+    }
+    class CzujnikPAR {
+        - Pole pole
+        + odczytaj(): double
+    }
+}
+
+package "szklarnia.urzadzenia" {
+
+    abstract class Urzadzenie {
+        - String nazwa
+        - boolean wlaczone
+        - StanUrzadzenia stan
+        - double poborMocyW
+        - double poborWodyL
+        + wlacz(): boolean
+        + wylacz(): void
+        + napraw(): void
+        + zepsuj(): void
+        + czyDziala(): boolean
+        + getAktualnyPoborMocy(): double
+    }
+
+    interface Regulowane {
+        + ustawMoc(procent: int): void
+        + getMoc(): int
+    }
+
+    class Pompa {
+        - boolean zablokowana
+        - ZbiornikWody zbiornik
+        + pompuj(ilosc: double): boolean
+        + zablokuj(): void
+        + odblokuj(): void
+    }
+    class Zraszacz
+    class Wentylator {
+        - int moc
+        - KierunekPracy kierunek
+        + ustawMoc(procent: int): void
+        + getMoc(): int
+        + ustawKierunek(k: KierunekPracy): void
+    }
+    class Lampa {
+        - int moc
+        + ustawMoc(procent: int): void
+        + getMoc(): int
+    }
+    class Syrena
+
+    enum StanUrzadzenia {
+        DZIALA
+        AWARIA
+    }
+
+    enum KierunekPracy {
+        GRZANIE
+        CHLODZENIE
+    }
+
+    class ZbiornikWody {
+        - double pojemnoscMax
+        - double poziomMin
+        - double poziom
+        + pobierz(ilosc: double): boolean
+        + dolej(ilosc: double): void
+        + czyPonizejMinimum(): boolean
+    }
+
+    class Bezpiecznik {
+        - double limitMocyW
+        - boolean wlaczony
+        + sprawdz(urzadzenia: List<Urzadzenie>): boolean
+        + wlaczRecznie(): void
+        + czyWlaczony(): boolean
+    }
+}
+
+package "szklarnia.sterowanie" {
+
+    class Sterownik {
+        - List<Regulator> regulatory
+        - TrybPracy tryb
+        - List<Alert> alerty
+        + krok(s: Szklarnia): void
+        + ustawTryb(tryb: TrybPracy): void
+        + dodajAlert(alert: Alert): void
+        + getAlerty(): List<Alert>
+    }
+
+    interface Regulator {
+        + reguluj(s: Szklarnia): void
+    }
+
+    class RegulatorNawadniania {
+        + reguluj(s: Szklarnia): void
+    }
+    class RegulatorOswietlenia {
+        + reguluj(s: Szklarnia): void
+    }
+    class RegulatorWentylacji {
+        + reguluj(s: Szklarnia): void
+        - wspolnyZakresTemperatury(s: Szklarnia): Zakres
+    }
+    class RegulatorPozarowy {
+        - boolean alarmAktywny
+        + reguluj(s: Szklarnia): void
+        + skasujAlarm(): void
+    }
+
+    class Symulacja {
+        - Random los
+        - double szansaAwarii
+        + krok(s: Szklarnia): void
+        - aktualizujPowietrze(s: Szklarnia): void
+        - aktualizujPola(s: Szklarnia): void
+        - losujAwarie(s: Szklarnia): void
+    }
+
+    class Alert {
+        - TypAlertu typ
+        - String komunikat
+        - long krokSymulacji
+    }
+
+    enum TrybPracy {
+        AUTO
+        RECZNY
+    }
+
+    enum TypAlertu {
+        AWARIA_URZADZENIA
+        NISKI_POZIOM_WODY
+        BEZPIECZNIK
+        POZAR
+        KONFLIKT_WYMAGAN
+    }
+}
+
+package "szklarnia.koszty" {
+
+    class Cennik {
+        - double cenaKWh
+        - double cenaM3Wody
+        - double oplataDziennaZaM2
+    }
+
+    class LicznikKosztow {
+        - Cennik cennik
+        - double zuzytaEnergiaKWh
+        - double zuzytaWodaM3
+        - int dni
+        + dolicz(energiaKWh: double, wodaM3: double): void
+        + nowyDzien(): void
+        + podsumowanie(powierzchniaM2: double): double
+    }
+}
+
+package "szklarnia.zapis" {
+
+    class RoslinyZapis {
+        - Gson gson
+        - Path plikDomyslne
+        - Path plikUzytkownika
+        + wczytajDomyslne(): List<Roslina>
+        + wczytajUzytkownika(): List<Roslina>
+        + zapisz(roslinyUzytkownika: List<Roslina>): void
+    }
+
+    class SzklarniaZapis {
+        - Gson gson
+        - Path plik
+        + zapisz(s: Szklarnia): void
+        + wczytaj(baza: BazaRoslin): Szklarnia
+    }
+
+    class SzklarniaStanDane {
+        + int szerokosc
+        + int wysokosc
+        + List<PoleDane> pola
+        + List<UrzadzenieDane> urzadzenia
+        + TrybPracy tryb
+        + double poziomWody
+        + Cennik cennik
+        + double zuzytaEnergiaKWh
+        + double zuzytaWodaM3
+        + int dni
+    }
+
+    class UrzadzenieDane {
+        + String nazwa
+        + boolean wlaczone
+        + StanUrzadzenia stan
+        + int moc
+    }
+
+    class PoleDane {
+        + int x
+        + int y
+        + String nazwaRosliny
+        + double postepWzrostu
+        + double kondycja
+    }
+}
+
+' =====================================================================
+'  RELACJE
+' =====================================================================
+
+' --- szklarnia i jej części ---
+Szklarnia "1" *-- "1..*" Pole : sklada sie z
+Szklarnia "1" *-- "1" Powietrze
+Szklarnia "1" *-right- "5" Czujnik : wspolne
+Szklarnia "1" *-- "1" Wentylator
+Szklarnia "1" *-- "1" Pompa
+Szklarnia "1" *-- "0..1" Syrena
+Szklarnia "1" *-- "1" ZbiornikWody
+Szklarnia "1" *-- "1" Bezpiecznik
+Szklarnia "1" *-up- "1" Sterownik
+Szklarnia "1" *-up- "1" Symulacja
+Szklarnia "1" *-- "1" LicznikKosztow
+Szklarnia "1" o-- "1" BazaRoslin : korzysta z
+Szklarnia "1" --> "*" Obserwator : powiadamia
+
+Pole "1" *-- "0..1" Uprawa : rosnie na
+Pole "1" *-- "3" Czujnik : glebowe + PAR
+Pole "1" *-- "1" Zraszacz
+Pole "1" *-- "1" Lampa
+
+' --- rosliny ---
+BazaRoslin "1" o-- "*" Roslina : domyslne + uzytkownika
+BazaRoslin -right-> RoslinyZapis : zapisz()
+BazaRoslin ..> NiepoprawnaRoslinaException : rzuca
+Uprawa "*" --> "1" Roslina : jakiego gatunku
+Roslina "1" *-- "1" Wymagania
+Wymagania "1" *-- "4" Zakres
+
+' --- czujniki: dziedziczenie ---
+CzujnikTemperaturyPowietrza --|> Czujnik
+CzujnikWilgotnosciPowietrza --|> Czujnik
+CzujnikCO2 --|> Czujnik
+CzujnikDymu --|> Czujnik
+' czujniki per pole rysujemy pod klasa bazowa (dwa rzedy zamiast jednego)
+Czujnik <|-down- CzujnikPoziomuWody
+Czujnik <|-down- CzujnikTemperaturyGleby
+Czujnik <|-down- CzujnikWilgotnosciGleby
+Czujnik <|-down- CzujnikPAR
+
+' kazdy czujnik trzyma referencje do tego, co mierzy (pole w klasie);
+' pokazujemy jedna przykladowa strzalke, zeby nie zasmiecac diagramu
+CzujnikDymu --> Powietrze : odczytuje
+
+' --- urzadzenia: dziedziczenie + interfejs ---
+Pompa --|> Urzadzenie
+Zraszacz --|> Urzadzenie
+Wentylator --|> Urzadzenie
+Lampa --|> Urzadzenie
+Syrena --|> Urzadzenie
+Wentylator ..|> Regulowane
+Lampa ..|> Regulowane
+Urzadzenie --> StanUrzadzenia
+Wentylator --> KierunekPracy
+Pompa --> ZbiornikWody : pobiera wode
+
+' --- sterowanie ---
+Sterownik "1" *-- "4" Regulator
+Sterownik "1" *-- "*" Alert
+Sterownik --> TrybPracy
+Alert --> TypAlertu
+RegulatorNawadniania ..|> Regulator
+RegulatorOswietlenia ..|> Regulator
+RegulatorWentylacji ..|> Regulator
+RegulatorPozarowy ..|> Regulator
+Regulator .down.> Szklarnia : reguluj(s)
+Symulacja .down.> Szklarnia : krok(s)
+
+' --- koszty ---
+LicznikKosztow "1" *-- "1" Cennik
+
+' --- zapis ---
+SzklarniaZapis ..> SzklarniaStanDane : tworzy / czyta
+SzklarniaStanDane "1" *-- "*" PoleDane
+SzklarniaStanDane "1" *-- "*" UrzadzenieDane
+SzklarniaZapis ..> Szklarnia : zapisuje
+RoslinyZapis ..> Roslina : zapisuje
+
+' --- tylko uklad rysunku (niewidoczne linie): rosliny i zapis pod czujnikami ---
+CzujnikPAR -[hidden]down- Uprawa
+CzujnikTemperaturyGleby -[hidden]down- BazaRoslin
+
+' =====================================================================
+'  NOTATKI - skad ta klasa / decyzje projektowe
+' =====================================================================
+
+note top of Szklarnia
+  <b>Skąd ta klasa?</b> Uczestnik ":Szklarnia"
+  w 02-sekwencja-dodaj-wlasna-rosline.
+  Zwykły obiekt (NIE Singleton): tworzony
+  w SzklarniaApplication i przekazywany
+  kontrolerom - zależności są jawne.
+end note
+
+note bottom of Uprawa
+  <b>Roslina vs Uprawa</b>: Roslina to gatunek
+  z bazy (jeden "Pomidor"), Uprawa to konkretny
+  egzemplarz rosnący na polu - ma własny
+  postęp wzrostu i kondycję.
+end note
+
+note bottom of NiepoprawnaRoslinaException
+  <b>Skąd te metody?</b> Strzałki z sekwencji
+  "Dodaj własną roślinę": dodajWlasna(),
+  czyIstnieje(), czyPoprawne().
+  Błąd (nazwa zajęta / złe dane) =
+  NiepoprawnaRoslinaException, łapana w GUI.
+end note
+
+note bottom of Sterownik
+  Co krok sterownik woła reguluj() na każdym
+  regulatorze (polimorfizm). W trybie RECZNY
+  działa tylko RegulatorPozarowy.
+end note
+
+note bottom of PoleDane
+  Zapis płaski: zamiast całego obiektu Roslina
+  zapisujemy tylko nazwaRosliny - przy wczytaniu
+  szukamy jej w BazaRoslin (brak duplikatów).
+  Urządzenia rozpoznajemy po nazwie (np. "lampa-2-3"),
+  koszty zapisujemy jako liczby, a nie cały LicznikKosztow.
+end note
+
+note right of Czujnik
+  Każdy czujnik trzyma referencję do tego, co mierzy
+  (Powietrze, Pole albo ZbiornikWody) i z niego czyta
+  w odczytaj() - tak czujnik "odczytuje symulację".
+end note
+
+@enduml
