@@ -1,0 +1,55 @@
+@startuml
+title Dodawanie rośliny
+
+actor "Użytkownik" as User
+participant ":Szklarnia" as Szklarnia
+participant ":BazaRoslin" as Baza
+participant ":Roslina" as Roslina
+participant ":RoslinyZapis" as Zapis
+
+User -> Szklarnia : dodajRosline(nazwa, gatunek, wymagania)
+activate Szklarnia
+Szklarnia -> Baza : dodajWlasna(nazwa, gatunek, wymagania)
+activate Baza
+Baza -> Baza : czyIstnieje(nazwa)
+note right of Baza
+    sprawdzamy, czy roślina istnieje już w domyślnej
+    bazie roślin lub w tej dodanej przez użytkownika.
+end note
+Baza -> Baza : czyPoprawne(wymagania)
+note right of Baza
+    sprawdzamy, czy dane są poprawne
+    (czy podane wartości mają sens)
+end note
+
+alt nazwa zajęta lub błędne wymagania
+    Baza --> Szklarnia : error(powod)
+    note right of Baza
+        błąd wraca do szklarni, a ona przekazuje go użytkownikowi
+        powod to tekst, np. "Pomidor już istnieje"
+    end note
+    Szklarnia --> User : błąd: powód
+else dane poprawne
+    create Roslina
+    Baza -> Roslina : new Roslina(nazwa, gatunek, wymagania)
+    activate Roslina
+    Roslina --> Baza : roslina
+    note right of Baza
+        roslina to nowo utworzony obiekt,
+        baza doda go do roślin użytkownika
+    end note
+    deactivate Roslina
+    Baza -> Zapis : zapisz(roslinyUzytkownika)
+    activate Zapis
+    note right of Zapis
+        zapisuje rośliny użytkownika
+        do pliku moje-rosliny.json
+    end note
+    Zapis --> Baza : ACK
+    deactivate Zapis
+    Baza --> Szklarnia : ACK
+    Szklarnia --> User : "dodano roślinę"
+end
+deactivate Baza
+deactivate Szklarnia
+@enduml
