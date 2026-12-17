@@ -1,5 +1,5 @@
 @startuml
-title Dodawanie rośliny
+title Dodaj własną roślinę
 
 actor "Użytkownik" as User
 participant ":Szklarnia" as Szklarnia

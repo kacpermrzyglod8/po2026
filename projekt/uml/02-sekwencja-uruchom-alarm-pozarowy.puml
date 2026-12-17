@@ -23,6 +23,10 @@ Szklarnia -> Sterownik : krok(szklarnia)
 activate Sterownik
 Sterownik -> Regulator : reguluj(szklarnia)
 activate Regulator
+note right of Regulator
+    wywoływany w każdym kroku jako pierwszy,
+    w trybie AUTO i RECZNY
+end note
 
 Regulator -> Czujnik : czyWykrytoDym()
 activate Czujnik

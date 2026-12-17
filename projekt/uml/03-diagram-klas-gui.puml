@@ -72,6 +72,7 @@ package "szklarnia" {
     class Szklarnia {
         + dodajRosline(nazwa: String, gatunek: String, wymagania: Wymagania): void
         + wykonajKrok(): void
+        + getAlerty(): List<Alert>
         + subskrybujObserwatora(o: Obserwator): void
     }
 

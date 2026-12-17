@@ -19,7 +19,8 @@ Sterownik -> Regulator : reguluj(szklarnia)
 activate Regulator
 note right of Regulator
     wywoływany tylko
-    w trybie AUTO
+    w trybie AUTO i przy
+    włączonym bezpieczniku
 end note
 
 Regulator -> Zbiornik : czyPonizejMinimum()
@@ -131,5 +132,8 @@ deactivate Szklarnia
 note over Szklarnia, Zraszacz
     Zużycie wody i nawilżanie gleby liczy klasa Symulacja,
     tutaj tylko włączamy i wyłączamy urządzenia.
+
+    Dalej w tym samym kroku Szklarnia woła: bezpiecznik.sprawdz(),
+    symulacja.krok() i powiadomObserwatorow().
 end note
 @enduml
