@@ -1,0 +1,837 @@
+OPIS DIAGRAMU KLAS (projekt/uml/03-diagram-klas.puml)
+====================================================
+Objaśnienie wszystkich klas, strzałek i numerków na diagramie klas
+modelu szklarni (bez GUI - GUI jest w 03-diagram-klas-gui.puml).
+
+
+SPIS TREŚCI
+-----------
+CZĘŚĆ A. ŚCIĄGI
+   A1. Kształty strzałek - co znaczy każdy rodzaj
+   A2. Numerki przy strzałkach (krotności)
+   A3. Znaczki przy polach i metodach (+ - {abstract} {static})
+   A4. Ikonki przy nazwach klas (C, A, I, E)
+   A5. Jak czytać ten diagram - od czego zacząć
+
+CZĘŚĆ B. BLOKI (PACZKI) DIAGRAMU
+   Blok 1. szklarnia          (NIEBIESKI, środek)       strzałki [1]-[18]
+   Blok 2. szklarnia.rosliny  (ZIELONY, lewy dół)       strzałki [19]-[24]
+   Blok 3. szklarnia.czujniki (POMARAŃCZOWY, lewo)      strzałki [25]-[26]
+   Blok 4. szklarnia.urzadzenia (FIOLETOWY, prawo)      strzałki [27]-[31]
+   Blok 5. szklarnia.sterowanie (CZERWONY, góra)        strzałki [32]-[39]
+   Blok 6. szklarnia.koszty   (SZARY, prawy dół)        strzałka [40]
+   Blok 7. szklarnia.zapis    (TURKUSOWY, dół środek)   strzałki [41]-[45]
+
+CZĘŚĆ C. LINIE NIEWIDOCZNE (tylko układ rysunku)
+
+CZĘŚĆ D. DO DYSKUSJI - drobne rzeczy, które może zauważyć prowadzący
+
+
+Zasada numeracji: każda strzałka jest opisana RAZ, w bloku klasy,
+z której WYCHODZI (po stronie rombu albo początku linii). W bloku,
+do którego strzałka WCHODZI, jest tylko odwołanie "patrz [nr]".
+
+
+
+#####################################################################
+#                                                                   #
+#   CZĘŚĆ A. ŚCIĄGI                                                 #
+#                                                                   #
+#####################################################################
+
+
+A1. KSZTAŁTY STRZAŁEK
+=====================
+
+Zasada sprawdzania: każdą strzałkę da się pokazać w kodzie Javy.
+Jeśli nie da się, to strzałka jest zła.
+
+1) KOMPOZYCJA - linia ciągła + PEŁNY (czarny) romb
+   Zapis w PlantUML:  A *-- B        (romb stoi przy A, właścicielu)
+   Znaczenie: A SKŁADA SIĘ z B. A sam tworzy B (new B()),
+              B nie istnieje bez A. Usuwasz A - znika też B.
+   W kodzie:  class A { private B b = new B(); }
+   Pytanie kontrolne: "kto robi new?" -> właściciel = pełny romb.
+
+2) AGREGACJA - linia ciągła + PUSTY (biały) romb
+   Zapis:     A o-- B
+   Znaczenie: A MA B, ale B przychodzi z zewnątrz (np. w konstruktorze)
+              i może żyć dalej bez A.
+   W kodzie:  class A { private B b; A(B b) { this.b = b; } }
+
+3) ASOCJACJA - linia ciągła + zwykły grot (otwarta strzałka)
+   Zapis:     A --> B
+   Znaczenie: A ZNA B i go używa (ma pole typu B), ale B nie jest
+              "częścią" A.
+   W kodzie:  class A { private B b; }
+
+4) ZALEŻNOŚĆ - linia PRZERYWANA + zwykły grot
+   Zapis:     A ..> B
+   Znaczenie: A UŻYWA B tylko chwilowo, NIE ma pola typu B.
+              B jest parametrem metody, typem zwracanym, rzucanym
+              wyjątkiem albo obiektem tworzonym lokalnie.
+   W kodzie:  void metoda(B b) { ... }   albo   throw new B();
+
+5) DZIEDZICZENIE - linia ciągła + PUSTY TRÓJKĄT
+   Zapis:     A --|> B   (to samo co B <|-- A)
+   Znaczenie: A JEST rodzajem B. Trójkąt wskazuje na rodzica.
+   W kodzie:  class A extends B
+
+6) IMPLEMENTACJA - linia PRZERYWANA + PUSTY TRÓJKĄT
+   Zapis:     A ..|> B
+   Znaczenie: A spełnia interfejs B.
+   W kodzie:  class A implements B
+
+Od najsilniejszej do najsłabszej relacji "posiadania":
+   kompozycja (*--)  >  agregacja (o--)  >  asocjacja (-->)  >  zależność (..>)
+
+Uwagi do zapisu w pliku .puml:
+- Napis po dwukropku (np. ": sklada sie z", ": rzuca") to tylko
+  podpis dla czytelnika - nie zmienia znaczenia strzałki.
+- Słowa -up-, -down-, -left-, -right- (np. *-up-) mówią tylko,
+  w którą stronę narysować linię. Nie zmieniają znaczenia.
+- Strzałkę można zapisać w obie strony: "A --|> B" i "B <|-- A"
+  znaczą dokładnie to samo.
+
+
+A2. NUMERKI PRZY STRZAŁKACH (KROTNOŚCI)
+=======================================
+
+Numerek stoi przy klasie, której dotyczy, i mówi, ILE obiektów
+tej klasy bierze udział w relacji.
+
+   1      dokładnie jeden          -> zwykłe pole, np. Powietrze powietrze
+   0..1   zero albo jeden          -> pole, które może być null
+   *      dowolnie wiele (też 0)   -> List<...>
+   1..*   co najmniej jeden        -> List<...>, która nie może być pusta
+   3, 4, 5  dokładnie tyle         -> lista o stałej długości / kilka pól
+
+Czytanie w obie strony, przykład:  Szklarnia "1" *-- "1..*" Pole
+   - od lewej:  JEDNA Szklarnia ma CO NAJMNIEJ JEDNO Pole,
+   - od prawej: każde Pole należy do DOKŁADNIE JEDNEJ Szklarni.
+
+Sprawdzanie: pole List<X> w klasie -> przy X powinno być *, 1..*
+albo liczba. Pojedyncze pole -> 1 albo 0..1.
+
+Zależności (..>), dziedziczenie (--|>) i implementacja (..|>)
+nie mają numerków, bo nie oznaczają pól z obiektami.
+
+
+A3. ZNACZKI PRZY POLACH I METODACH
+==================================
+
+   +            public
+   -            private
+   {abstract}   metoda abstrakcyjna (kursywa) - podklasy muszą ją napisać
+   {static}     pole statyczne (podkreślone) - jedno na całą klasę
+   nazwa: Typ   parametr i jego typ, np. ilosc: double
+   (): Typ      typ zwracany przez metodę, np. czyPuste(): boolean
+
+Przykład:  - double poziom          ->  private double poziom;
+           + dolej(ilosc: double): void  ->  public void dolej(double ilosc)
+
+
+A4. IKONKI PRZY NAZWACH KLAS
+============================
+
+   (C) zielona     - zwykła klasa                  class
+   (A) niebieska   - klasa abstrakcyjna            abstract class
+   (I) fioletowa   - interfejs (nazwa kursywą)     interface
+   (E) czerwona    - typ wyliczeniowy              enum
+
+
+A5. JAK CZYTAĆ TEN DIAGRAM - OD CZEGO ZACZĄĆ
+============================================
+
+Od środka na zewnątrz:
+   1. Szklarnia (niebieski)  - główny obiekt, wszystko z niej wychodzi
+   2. Rośliny (zielony)      - Roslina (gatunek) vs Uprawa (egzemplarz)
+   3. Czujniki i urządzenia  - głównie dziedziczenie
+   4. Sterowanie (czerwony)  - "mózg" automatyki, polimorfizm
+   5. Koszty i zapis         - dodatki
+
+Sprawdzanie z diagramami sekwencji (02-...): weź sekwencję i przejdź
+jej strzałki po diagramie klas. Każda metoda z sekwencji musi istnieć
+w odpowiedniej klasie, a klasy muszą być połączone strzałką.
+
+
+
+#####################################################################
+#                                                                   #
+#   CZĘŚĆ B. BLOKI (PACZKI) DIAGRAMU                                #
+#                                                                   #
+#####################################################################
+
+
+
+=====================================================================
+BLOK 1. PACZKA "szklarnia" (NIEBIESKI, ŚRODEK)
+=====================================================================
+
+Klasy: Szklarnia, Pole, Powietrze, Obserwator (interfejs),
+       NiedozwolonaOperacjaException (wyjątek)
+
+--- 1.1 Klasy ---
+
+SZKLARNIA
+   Główny obiekt programu. To FASADA (wzorzec projektowy): GUI rozmawia
+   tylko z nią, a ona przekazuje polecenia dalej (Sterownik, Pompa,
+   BazaRoslin...). Dlatego ma dużo pól i metod.
+   NIE jest Singletonem: tworzy ją SzklarniaApplication i przekazuje
+   kontrolerom (notatka nad klasą).
+   Metody publiczne = przypadki użycia z diagramu 01:
+     - konfiguracja:      ustawRozmiar, przypiszUprawe, usunUprawe
+     - baza roślin:       dodajRosline
+     - monitoring:        dolejWode
+     - sterowanie ręczne: przelaczTryb, przelaczUrzadzenie
+     - awarie:            napraw, wlaczBezpiecznik,
+                          skasujAlarmPozarowy, symulujPozar
+     - koszty:            ustawCennik
+     - symulacja:         wykonajKrok (woła ją Zegar co 1 s)
+     - gettery dla GUI i regulatorów: getPole, getAlerty,
+                          getWszystkieUrzadzenia, getKoszty, ...
+     - subskrybujObserwatora(o): GUI zapisuje się na powiadomienia
+   Metody prywatne:
+     - czyJestWspolnyZakres(roslina): konflikt wymagań
+       (sekwencja "Przypisz uprawę do pola"),
+     - powiadomObserwatorow(): odświeża GUI po każdym kroku.
+   Kolejność w wykonajKrok() (notatka nad klasą):
+     1. sterownik.krok()       - regulatory włączają/wyłączają urządzenia
+     2. bezpiecznik.sprawdz()  - czy nie przekroczono mocy
+                                 (false = alert BEZPIECZNIK)
+     3. symulacja.krok()       - mija 10 minut, świat się zmienia
+     4. powiadomObserwatorow() - GUI się odświeża
+
+POLE
+   Jedna kratka szklarni (x, y). Trzyma stan gleby: wilgotność,
+   temperatura, światło PAR, dzisiejsza dawka PAR.
+   Ma własny zraszacz, lampę i 3 czujniki. Może mieć uprawę albo
+   być puste. posadz(roslina) tworzy nową Uprawę.
+   usunUprawe() wyłącza też zraszacz i lampę (notatka pod klasą),
+   bo regulatory pomijają puste pola.
+   getZakresWilgotnosciGleby() - zakres wymagany przez roślinę na tym
+   polu, używa go RegulatorNawadniania.
+
+POWIETRZE
+   Jedno na całą szklarnię: temperatura, wilgotność, CO2, dym.
+   Czytają z niego czujniki, zmienia je Symulacja.
+   dodajDym() - używane przez "Symuluj pożar".
+
+OBSERWATOR (interfejs)
+   Jedna metoda aktualizuj(). Implementuje go SzklarniaController
+   (diagram GUI). Dzięki temu model nic nie wie o JavaFX: Szklarnia
+   ma tylko listę "kogo powiadomić" (wzorzec Obserwator).
+
+NIEDOZWOLONAOPERACJAEXCEPTION
+   Wyjątek rzucany przez Szklarnię, gdy użytkownik chce zrobić coś
+   niedozwolonego:
+     - posadzić na zajętym polu ("pole jest zajęte"),
+     - przełączyć urządzenie w trybie AUTO ("włącz tryb ręczny"),
+     - zmniejszyć szklarnię, gdy na usuwanym polu coś rośnie.
+   GUI go łapie i pokazuje komunikat.
+
+--- 1.2 Strzałki ze Szklarni ---
+
+[1] Szklarnia "1" *-- "1..*" Pole          podpis: "sklada sie z"
+    Kształt:  pełny romb przy Szklarni = KOMPOZYCJA
+    Znaczy:   szklarnia składa się z pól, tworzy je sama w ustawRozmiar()
+              (szerokość x wysokość). Bez szklarni pól nie ma.
+    Numerki:  1 szklarnia - co najmniej 1 pole
+    Kod:      private List<Pole> pola;
+
+[2] Szklarnia "1" *-- "1" Powietrze
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   szklarnia ma swoje jedno powietrze, tworzy je sama.
+    Numerki:  1 - 1
+    Kod:      private Powietrze powietrze;
+
+[3] Szklarnia "1" *-- "5" Czujnik           podpis: "wspolne"
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   5 czujników wspólnych dla całej szklarni: temperatura
+              powietrza, wilgotność powietrza, CO2, dym, poziom wody.
+    Numerki:  dokładnie 5
+    Kod:      private List<Czujnik> czujnikiWspolne;
+    Dokąd:    blok 3 (czujniki)
+
+[4] Szklarnia "1" *-- "1" Wentylator
+[5] Szklarnia "1" *-- "1" Pompa
+[6] Szklarnia "1" *-- "1" Syrena
+[7] Szklarnia "1" *-- "1" ZbiornikWody
+[8] Szklarnia "1" *-- "1" Bezpiecznik
+    Kształt:  pełne romby = KOMPOZYCJA
+    Znaczy:   urządzenia, których jest po jednym na całą szklarnię.
+              Lamp i zraszaczy tu NIE MA - są w każdym polu ([15], [16]).
+    Numerki:  po 1
+    Dokąd:    blok 4 (urzadzenia)
+
+[9]  Szklarnia "1" *-- "1" Sterownik
+[10] Szklarnia "1" *-- "1" Symulacja
+    Kształt:  pełne romby = KOMPOZYCJA
+    Znaczy:   szklarnia ma swój "mózg" (Sterownik) i "upływ czasu"
+              (Symulacja), oba używane w wykonajKrok().
+    Numerki:  po 1
+    Dokąd:    blok 5 (sterowanie) - strzałki idą do góry
+
+[11] Szklarnia "1" *-- "1" LicznikKosztow
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   szklarnia ma swój licznik kosztów.
+    Numerki:  1 - 1
+    Dokąd:    blok 6 (koszty)
+
+[12] Szklarnia "1" o-- "1" BazaRoslin       podpis: "korzysta z"
+    Kształt:  PUSTY romb = AGREGACJA (jedyna przy Szklarni!)
+    Dlaczego pusty: baza NIE jest tworzona przez szklarnię - przychodzi
+              w konstruktorze Szklarnia(bazaRoslin) i żyje niezależnie
+              (korzysta z niej też SzklarniaZapis.wczytaj(baza)).
+    Numerki:  1 - 1
+    Kod:      private BazaRoslin bazaRoslin;   // z konstruktora
+    Dokąd:    blok 2 (rosliny)
+
+[13] Szklarnia "1" --> "*" Obserwator       podpis: "powiadamia"
+    Kształt:  ciągła linia + zwykły grot = ASOCJACJA
+    Dlaczego nie romb: obserwatorzy (okna GUI) nie są częścią szklarni,
+              szklarnia tylko trzyma listę, kogo powiadomić.
+    Numerki:  * = dowolnie wielu, także zero
+    Kod:      private List<Obserwator> obserwatorzy;
+              subskrybujObserwatora(o) dodaje do listy,
+              powiadomObserwatorow() woła o.aktualizuj() na każdym.
+
+[14] Szklarnia ..> NiedozwolonaOperacjaException   podpis: "rzuca"
+    Kształt:  PRZERYWANA linia + grot = ZALEŻNOŚĆ
+    Dlaczego przerywana: szklarnia nie ma pola typu wyjątek, tylko
+              czasem go rzuca: throw new NiedozwolonaOperacjaException(...)
+    Numerki:  brak
+
+--- 1.3 Strzałki z Pola ---
+
+[15] Pole "1" *-- "1" Zraszacz
+[16] Pole "1" *-- "1" Lampa
+    Kształt:  pełne romby = KOMPOZYCJA
+    Znaczy:   każde pole ma własny zraszacz i własną lampę
+              (4 pola = 4 zraszacze i 4 lampy).
+    Numerki:  po 1 na pole
+    Dokąd:    blok 4 (urzadzenia)
+
+[17] Pole "1" *-- "3" Czujnik               podpis: "glebowe + PAR"
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   każde pole ma 3 własne czujniki: temperatura gleby,
+              wilgotność gleby, światło PAR.
+    Numerki:  dokładnie 3 na pole
+    Kod:      private List<Czujnik> czujniki;
+    Dokąd:    blok 3 (czujniki)
+
+[18] Pole "1" *-- "0..1" Uprawa             podpis: "rosnie na"
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   pole tworzy uprawę samo w posadz(): new Uprawa(roslina).
+              Usunięcie uprawy z pola = uprawa znika.
+    Numerki:  0..1 = jedna uprawa ALBO nic (pole puste, uprawa == null)
+    Dokąd:    blok 2 (rosliny)
+
+--- 1.4 Strzałki wchodzące do bloku z innych bloków ---
+
+    CzujnikDymu --> Powietrze          patrz [26]  (blok 3)
+    Regulator ..> Szklarnia            patrz [38]  (blok 5)
+    Symulacja ..> Szklarnia            patrz [39]  (blok 5)
+    SzklarniaZapis ..> Szklarnia       patrz [44]  (blok 7)
+    Interfejs Obserwator implementuje SzklarniaController - na diagramie
+    GUI (SzklarniaController ..|> Obserwator), nie tutaj.
+
+
+
+=====================================================================
+BLOK 2. PACZKA "szklarnia.rosliny" (ZIELONY, LEWY DÓŁ)
+=====================================================================
+
+Klasy: BazaRoslin, Roslina, Wymagania, Zakres, Uprawa,
+       NiepoprawnaRoslinaException
+
+--- 2.1 Klasy ---
+
+NAJWAŻNIEJSZE ROZRÓŻNIENIE (notatka pod Uprawą):
+   ROSLINA = GATUNEK z bazy, np. jeden "Pomidor" z wymaganiami.
+   UPRAWA  = KONKRETNY EGZEMPLARZ rosnący na polu, ma własny postęp
+             wzrostu i kondycję. 10 pól z pomidorami = 10 Upraw,
+             ale 1 Roslina "Pomidor".
+
+BAZAROSLIN
+   Trzyma dwie listy roślin: domyślne (wbudowane) i dodane przez
+   użytkownika. Dostaje RoslinyZapis w konstruktorze.
+   znajdz(nazwa) - szuka w obu listach (sekwencja "Przypisz uprawę").
+   dodajWlasna(...) - sekwencja "Dodaj własną roślinę":
+     najpierw prywatne czyIstnieje(nazwa) i czyPoprawne(wymagania),
+     przy błędzie rzuca NiepoprawnaRoslinaException,
+     przy sukcesie tworzy Roslinę i zapisuje przez RoslinyZapis.
+
+ROSLINA
+   nazwa, gatunek i Wymagania. Tylko gettery - gatunek się nie zmienia.
+
+WYMAGANIA
+   Czego roślina potrzebuje: 4 zakresy (temperatura i wilgotność
+   powietrza, wilgotność i temperatura gleby), dzienna dawka światła
+   PAR i czas wzrostu w dniach.
+
+ZAKRES
+   Para min-max z metodami pomocniczymi (notatka pod klasą):
+     zawiera(x)         - czy wartość mieści się w zakresie,
+     czescWspolna(inny) - (większe min, mniejsze max),
+                          np. 20-28 i 10-16 -> min 20, max 16,
+     czyPoprawny()      - min <= max; dla 20/16 = false, czyli brak
+                          części wspólnej -> alert KONFLIKT_WYMAGAN,
+     srodek()           - środek zakresu, do niego dąży sterownik
+                          przy konflikcie (dla 20/16 -> 18).
+
+UPRAWA
+   rosnij(pole, powietrze) - rośnie lub słabnie zależnie od warunków.
+   czyGotowa() / czyObumarla() - gotowa albo martwa (kondycja 0)
+   już nie rośnie i czeka, aż użytkownik ją usunie.
+   przywroc(...) - ustawia postęp i kondycję przy wczytywaniu z pliku.
+
+NIEPOPRAWNAROSLINAEXCEPTION
+   Rzucany przez BazaRoslin, gdy nazwa jest zajęta albo wymagania
+   są błędne. Łapany w GUI.
+
+--- 2.2 Strzałki ---
+
+[19] BazaRoslin "1" o-- "*" Roslina         podpis: "domyslne + uzytkownika"
+    Kształt:  PUSTY romb = AGREGACJA
+    Znaczy:   baza zbiera rośliny. Pusty romb, bo rośliny żyją dalej
+              niezależnie od bazy - wskazują na nie Uprawy ([22]).
+              (Można bronić też kompozycji, bo baza sama robi new
+              Roslina w dodajWlasna - patrz część D.)
+    Numerki:  1 baza - dowolnie wiele roślin
+    Kod:      private List<Roslina> domyslne; private List<Roslina> uzytkownika;
+
+[20] BazaRoslin --> RoslinyZapis            podpis: "zapisz()"
+    Kształt:  ciągła linia + grot = ASOCJACJA
+    Znaczy:   baza ma pole RoslinyZapis i woła na nim zapisz() po
+              dodaniu rośliny. To nie część bazy, tylko narzędzie.
+    Kod:      private RoslinyZapis zapis;   // z konstruktora
+    Dokąd:    blok 7 (zapis)
+
+[21] BazaRoslin ..> NiepoprawnaRoslinaException   podpis: "rzuca"
+    Kształt:  PRZERYWANA linia = ZALEŻNOŚĆ
+    Znaczy:   baza czasem rzuca ten wyjątek, nie trzyma go w polu.
+
+[22] Uprawa "*" --> "1" Roslina             podpis: "jakiego gatunku"
+    Kształt:  ciągła linia + grot = ASOCJACJA
+    Znaczy:   uprawa wie, jakiego jest gatunku. Nie romb, bo roślina
+              (gatunek) nie jest częścią uprawy - jest wspólna dla wielu.
+    Numerki:  wiele upraw - 1 roślina (10 pomidorów -> 1 "Pomidor")
+    Kod:      private Roslina roslina;
+
+[23] Roslina "1" *-- "1" Wymagania
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   wymagania są częścią rośliny, bez niej nie mają sensu.
+    Numerki:  1 - 1
+
+[24] Wymagania "1" *-- "4" Zakres
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   wymagania składają się z 4 zakresów (temp. powietrza,
+              wilg. powietrza, wilg. gleby, temp. gleby).
+    Numerki:  dokładnie 4 - to 4 osobne pola typu Zakres w klasie.
+
+--- 2.3 Strzałki wchodzące ---
+
+    Szklarnia o-- BazaRoslin           patrz [12]  (blok 1)
+    Pole *-- Uprawa                    patrz [18]  (blok 1)
+    RoslinyZapis ..> Roslina           patrz [45]  (blok 7)
+
+
+
+=====================================================================
+BLOK 3. PACZKA "szklarnia.czujniki" (POMARAŃCZOWY, LEWO)
+=====================================================================
+
+Klasy: Czujnik (abstrakcyjna) + 8 podklas
+
+--- 3.1 Klasy ---
+
+CZUJNIK (klasa abstrakcyjna)
+   Jedna metoda abstrakcyjna odczytaj(): double. Każdy czujnik
+   musi ją napisać po swojemu - to POLIMORFIZM: GUI woła odczytaj()
+   na liście czujników i nie musi wiedzieć, jaki to czujnik.
+
+8 PODKLAS - podzielone wg tego, CO mierzą (pole w klasie):
+   Czytają z Powietrza (pole "- Powietrze powietrze"):
+     CzujnikTemperaturyPowietrza, CzujnikWilgotnosciPowietrza,
+     CzujnikCO2, CzujnikDymu (+ czyWykrytoDym() dla alarmu)
+   Czyta ze Zbiornika (pole "- ZbiornikWody zbiornik"):
+     CzujnikPoziomuWody
+   Czytają z Pola (pole "- Pole pole"):
+     CzujnikTemperaturyGleby, CzujnikWilgotnosciGleby, CzujnikPAR
+
+   Pierwsze 5 to czujniki WSPÓLNE szklarni ([3]),
+   ostatnie 3 są w KAŻDYM polu ([17]).
+
+Notatka obok Czujnika: każdy czujnik trzyma referencję do tego,
+co mierzy, i z niego czyta w odczytaj() - tak czujnik "odczytuje
+symulację". Przykład w kodzie:
+
+   class CzujnikDymu extends Czujnik {
+       private Powietrze powietrze;
+       public double odczytaj() { return powietrze.getPoziomDymu(); }
+   }
+
+--- 3.2 Strzałki ---
+
+[25] 8 x  CzujnikXxx --|> Czujnik
+    Kształt:  ciągła linia + PUSTY TRÓJKĄT przy Czujniku = DZIEDZICZENIE
+    Znaczy:   każdy z 8 czujników JEST Czujnikiem.
+    Kod:      class CzujnikCO2 extends Czujnik
+    Uwaga:    w pliku 4 są zapisane jako "Czujnik <|-down- ..." -
+              to to samo, tylko wymusza rysowanie pod klasą bazową
+              (dwa rzędy zamiast jednego długiego).
+
+[26] CzujnikDymu --> Powietrze              podpis: "odczytuje"
+    Kształt:  ciągła linia + grot = ASOCJACJA
+    Znaczy:   czujnik dymu ma pole Powietrze i z niego czyta.
+    To PRZYKŁAD - tak samo działają wszystkie czujniki (każdy ma pole
+    Powietrze / Pole / ZbiornikWody), ale reszty strzałek nie
+    rysujemy, żeby nie zaśmiecać diagramu.
+    Dokąd:    blok 1 (Powietrze)
+
+--- 3.3 Strzałki wchodzące ---
+
+    Szklarnia *-- "5" Czujnik          patrz [3]   (blok 1)
+    Pole *-- "3" Czujnik               patrz [17]  (blok 1)
+
+
+
+=====================================================================
+BLOK 4. PACZKA "szklarnia.urzadzenia" (FIOLETOWY, PRAWO)
+=====================================================================
+
+Klasy: Urzadzenie (abstrakcyjna), Regulowane (interfejs),
+       Pompa, Zraszacz, Wentylator, Lampa, Syrena,
+       StanUrzadzenia (enum), KierunekPracy (enum),
+       ZbiornikWody, Bezpiecznik
+
+--- 4.1 Klasy ---
+
+URZADZENIE (klasa abstrakcyjna)
+   Wspólne dla wszystkich urządzeń: nazwa, czy włączone, stan
+   (DZIALA / AWARIA), pobór mocy i wody.
+   wlacz(): boolean   - false, gdy urządzenie ma AWARIĘ
+                        (sekwencja "Włącz/wyłącz urządzenie ręcznie"),
+   wylacz(), napraw(), zepsuj(), czyDziala(), czyWlaczone(),
+   getAktualnyPoborMocy() - dla Bezpiecznika.
+
+REGULOWANE (interfejs)
+   ustawMoc(procent), getMoc() - urządzenia z regulowaną mocą
+   (0-100%). Mają go tylko Wentylator i Lampa.
+
+PODKLASY:
+   Pompa      - pompuj(ilosc), zablokuj()/odblokuj() (blokada przy
+                niskim poziomie wody - sekwencja "Steruj nawadnianiem").
+   Zraszacz   - nic własnego, wszystko dziedziczy z Urzadzenia.
+   Wentylator - moc + kierunek (GRZANIE / CHLODZENIE).
+   Lampa      - moc.
+   Syrena     - nic własnego, włączana przy alarmie pożarowym.
+
+STANURZADZENIA (enum): DZIALA, AWARIA
+KIERUNEKPRACY  (enum): GRZANIE, CHLODZENIE
+
+ZBIORNIKWODY (NIE jest urządzeniem - nie dziedziczy)
+   pojemność max, poziom minimalny, aktualny poziom.
+   pobierz(ilosc), dolej(ilosc), czyPonizejMinimum().
+
+BEZPIECZNIK (NIE jest urządzeniem - nie dziedziczy)
+   limit mocy i czy włączony.
+   sprawdz(urzadzenia) - liczy łączny pobór; ponad limit wyłącza
+   wszystko i zwraca false.
+   dopasujLimit(liczbaPol) - limit ustawia program, nie użytkownik:
+   1000 W + 125 W na pole (notatka pod klasą).
+
+--- 4.2 Strzałki ---
+
+[27] Pompa, Zraszacz, Wentylator, Lampa, Syrena --|> Urzadzenie  (5 strzałek)
+    Kształt:  ciągła linia + PUSTY TRÓJKĄT = DZIEDZICZENIE
+    Znaczy:   każde z 5 urządzeń JEST Urządzeniem.
+    Kod:      class Pompa extends Urzadzenie
+
+[28] Wentylator ..|> Regulowane,  Lampa ..|> Regulowane
+    Kształt:  PRZERYWANA linia + PUSTY TRÓJKĄT = IMPLEMENTACJA
+    Znaczy:   wentylator i lampa mają regulowaną moc.
+    Kod:      class Lampa extends Urzadzenie implements Regulowane
+    Dlaczego interfejs, a nie klasa: Java nie pozwala dziedziczyć
+              z dwóch klas, a Lampa już dziedziczy z Urzadzenia.
+
+[29] Urzadzenie --> StanUrzadzenia
+    Kształt:  ciągła linia + grot = ASOCJACJA
+    Znaczy:   urządzenie ma pole stan typu enum StanUrzadzenia.
+    Kod:      private StanUrzadzenia stan;
+
+[30] Wentylator --> KierunekPracy
+    Kształt:  ASOCJACJA
+    Kod:      private KierunekPracy kierunek;
+
+[31] Pompa --> ZbiornikWody                 podpis: "pobiera wode"
+    Kształt:  ciągła linia + grot = ASOCJACJA
+    Znaczy:   pompa ma referencję do zbiornika i pobiera z niego wodę.
+    Ciekawe:  zbiornik jest CZĘŚCIĄ Szklarni (kompozycja [7]),
+              a Pompa tylko go UŻYWA (asocjacja). Ten sam obiekt,
+              dwie różne relacje - dobry przykład różnicy.
+    Kod:      private ZbiornikWody zbiornik;
+
+--- 4.3 Strzałki wchodzące ---
+
+    Szklarnia *-- Wentylator/Pompa/Syrena/ZbiornikWody/Bezpiecznik
+                                       patrz [4]-[8]   (blok 1)
+    Pole *-- Zraszacz, Pole *-- Lampa  patrz [15]-[16] (blok 1)
+
+
+
+=====================================================================
+BLOK 5. PACZKA "szklarnia.sterowanie" (CZERWONY, GÓRA)
+=====================================================================
+
+Klasy: Sterownik, Regulator (interfejs), RegulatorNawadniania,
+       RegulatorOswietlenia, RegulatorWentylacji, RegulatorPozarowy,
+       Symulacja, Alert, TrybPracy (enum), TypAlertu (enum)
+
+--- 5.1 Klasy ---
+
+STEROWNIK - "mózg" automatyki
+   Ma regulatory, tryb (AUTO / RECZNY) i listę alertów.
+   krok(s) - co krok (notatka pod klasą):
+     1. ZAWSZE najpierw RegulatorPozarowy,
+     2. potem reguluj() na pozostałych regulatorach - POLIMORFIZM,
+     pozostałe pomija w trybie RECZNY, przy wyłączonym bezpieczniku
+     i podczas alarmu pożarowego.
+   dodajAlert / usunAlert / getAlerty - lista problemów dla GUI.
+   czyAlarmAktywny / skasujAlarm - przekazuje do RegulatorPozarowy.
+
+REGULATOR (interfejs)
+   Jedna metoda reguluj(s: Szklarnia). Każdy regulator robi to
+   po swojemu:
+   RegulatorNawadniania - wilgotność gleby -> pompa i zraszacze
+                          (sekwencja "Steruj nawadnianiem"),
+   RegulatorOswietlenia - włącza lampę, gdy dzisiejsza dawka PAR pola
+                          < dziennaDawkaPAR rośliny,
+   RegulatorWentylacji  - pilnuje temperatury (wspólny zakres
+                          wszystkich roślin), przy zbyt wilgotnym
+                          powietrzu włącza wentylator; CO2 tylko
+                          pokazujemy,
+   RegulatorPozarowy    - czujnik dymu -> syrena, wyłączenie wentylatora
+                          i lamp, alert POZAR; pamięta alarmAktywny
+                          (sekwencja "Uruchom alarm pożarowy").
+
+SYMULACJA - upływ czasu (przypadek użycia "Upływ czasu")
+   Krok = 10 minut w szklarni (stała MINUT_NA_KROK, {static}),
+   Zegar woła go co 1 s. W krok(s) prywatne metody:
+     przesunCzas, aktualizujPowietrze, aktualizujPola (wzrost, gleba),
+     losujAwarie, losujPozar, naliczZuzycie (koszty).
+   O północy: koszty.nowyDzien() i zerowanie dzisiejszej dawki PAR.
+   Dym ubywa z każdym krokiem.
+
+ALERT
+   typ (TypAlertu), komunikat, numer kroku.
+   equals() porównuje typ i komunikat -> dodajAlert() nie doda
+   drugiego takiego samego. usunAlert() woła Szklarnia, gdy przyczyna
+   znika (dolejWode, napraw, wlaczBezpiecznik, ...). Alertów nie
+   zapisujemy do pliku.
+
+TRYBPRACY (enum): AUTO, RECZNY
+TYPALERTU (enum): AWARIA_URZADZENIA, NISKI_POZIOM_WODY, BEZPIECZNIK,
+                  POZAR, KONFLIKT_WYMAGAN
+
+--- 5.2 Strzałki ---
+
+[32] Sterownik "1" *-- "3" Regulator        podpis: "tryb AUTO"
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   sterownik ma 3 zwykłe regulatory (nawadnianie,
+              oświetlenie, wentylacja), działające tylko w trybie AUTO.
+    Numerki:  dokładnie 3
+    Kod:      private List<Regulator> regulatory;
+              for (Regulator r : regulatory) r.reguluj(s);  // polimorfizm
+
+[33] Sterownik "1" *-- "1" RegulatorPozarowy   podpis: "zawsze"
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   regulator pożarowy trzymany OSOBNO, bo działa zawsze
+              (także w trybie RECZNY) i sterownik woła na nim też
+              czyAlarmAktywny() / skasujAlarm(), których nie ma
+              w interfejsie Regulator.
+    Kod:      private RegulatorPozarowy regulatorPozarowy;
+
+[34] Sterownik "1" *-- "*" Alert
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   sterownik tworzy i trzyma listę alertów.
+    Numerki:  dowolnie wiele (także 0 - brak problemów)
+    Kod:      private List<Alert> alerty;
+
+[35] Sterownik --> TrybPracy
+    Kształt:  ASOCJACJA (pole typu enum)
+    Kod:      private TrybPracy tryb;
+
+[36] Alert --> TypAlertu
+    Kształt:  ASOCJACJA (pole typu enum)
+    Kod:      private TypAlertu typ;
+
+[37] RegulatorNawadniania/Oswietlenia/Wentylacji/Pozarowy ..|> Regulator
+     (4 strzałki)
+    Kształt:  PRZERYWANA linia + PUSTY TRÓJKĄT = IMPLEMENTACJA
+    Znaczy:   każdy regulator spełnia interfejs Regulator.
+    Kod:      class RegulatorNawadniania implements Regulator
+
+[38] Regulator ..> Szklarnia                podpis: "reguluj(s)"
+[39] Symulacja ..> Szklarnia                podpis: "krok(s)"
+    Kształt:  PRZERYWANA linia + grot = ZALEŻNOŚĆ
+    Znaczy:   regulatory i symulacja NIE mają pola Szklarnia, dostają
+              ją tylko jako parametr: reguluj(s), krok(s).
+    Dlaczego: Szklarnia już ma Sterownik i Symulację jako pola ([9],
+              [10]). Gdyby one też trzymały Szklarnię w polu, byłby
+              cykl (A ma B, B ma A). Parametr metody tego unika.
+    Dokąd:    blok 1 (Szklarnia)
+
+--- 5.3 Strzałki wchodzące ---
+
+    Szklarnia *-- Sterownik, Szklarnia *-- Symulacja   patrz [9]-[10]
+
+
+
+=====================================================================
+BLOK 6. PACZKA "szklarnia.koszty" (SZARY, PRAWY DÓŁ)
+=====================================================================
+
+Klasy: LicznikKosztow, Cennik
+
+--- 6.1 Klasy ---
+
+CENNIK
+   3 ceny: prąd (zł/kWh), woda (zł/m3), opłata dzienna (zł za m2).
+   Na start: 1 zł/kWh, 12 zł/m3, 0,50 zł/m2 (notatka pod klasą).
+   Użytkownik zmienia każdą osobno (przypadek "Ustaw cennik").
+
+LICZNIKKOSZTOW
+   Sumuje zużytą energię, wodę i liczbę dni.
+   dolicz(...)       - woła Symulacja co krok (naliczZuzycie),
+   nowyDzien()       - woła Symulacja o północy,
+   ustawCennik(...)  - nowy cennik,
+   przywroc(...)     - przy wczytywaniu z pliku,
+   podsumowanie(m2)  - łączny koszt (przypadek "Wyświetl podsumowanie
+                       kosztów").
+
+--- 6.2 Strzałki ---
+
+[40] LicznikKosztow "1" *-- "1" Cennik
+    Kształt:  pełny romb = KOMPOZYCJA
+    Znaczy:   licznik ma swój cennik. ustawCennik() podmienia go
+              na nowy, stary znika.
+    Numerki:  1 - 1
+    Kod:      private Cennik cennik;
+
+--- 6.3 Strzałki wchodzące ---
+
+    Szklarnia *-- LicznikKosztow       patrz [11]  (blok 1)
+
+
+
+=====================================================================
+BLOK 7. PACZKA "szklarnia.zapis" (TURKUSOWY, DÓŁ ŚRODEK)
+=====================================================================
+
+Klasy: RoslinyZapis, SzklarniaZapis, SzklarniaStanDane,
+       PoleDane, UrzadzenieDane
+
+--- 7.1 Klasy ---
+
+ROSLINYZAPIS
+   Czyta i zapisuje rośliny do plików JSON (biblioteka Gson):
+   domyślne (tylko odczyt) i użytkownika (moje-rosliny.json).
+
+SZKLARNIAZAPIS
+   zapisz(s) - przy zamknięciu programu,
+   wczytaj(baza) - przy starcie; potrzebuje bazy, żeby po nazwie
+   znaleźć rośliny.
+
+SZKLARNIASTANDANE, POLEDANE, URZADZENIEDANE
+   "Płaskie" kopie stanu, zrobione TYLKO do zapisu w JSON.
+   Mają pola publiczne (+), bez metod - Gson tak lubi.
+   Zapis płaski (notatka pod PoleDane):
+     - zamiast całej Rosliny tylko nazwaRosliny (przy wczytaniu
+       szukamy jej w BazaRoslin - bez duplikatów),
+     - urządzenia rozpoznajemy po nazwie (np. "lampa-2-3"),
+     - koszty jako liczby, nie cały LicznikKosztow.
+   Wczytanie: przypiszUprawe(), potem przywroc() na uprawie - dzięki
+   temu alert KONFLIKT_WYMAGAN powstaje od nowa.
+
+--- 7.2 Strzałki ---
+
+[41] SzklarniaZapis ..> SzklarniaStanDane   podpis: "tworzy / czyta"
+    Kształt:  PRZERYWANA linia = ZALEŻNOŚĆ
+    Znaczy:   SzklarniaZapis tworzy obiekt danych tylko na chwilę
+              (w zapisz/wczytaj), nie trzyma go w polu.
+
+[42] SzklarniaStanDane "1" *-- "*" PoleDane
+[43] SzklarniaStanDane "1" *-- "*" UrzadzenieDane
+    Kształt:  pełne romby = KOMPOZYCJA
+    Znaczy:   stan zawiera listę danych pól i listę danych urządzeń.
+    Numerki:  dowolnie wiele
+    Kod:      public List<PoleDane> pola; public List<UrzadzenieDane> urzadzenia;
+
+[44] SzklarniaZapis ..> Szklarnia           podpis: "zapisuje"
+    Kształt:  PRZERYWANA linia = ZALEŻNOŚĆ
+    Znaczy:   Szklarnia jest parametrem zapisz(s) i typem zwracanym
+              wczytaj(baza) - bez pola.
+    Dokąd:    blok 1
+
+[45] RoslinyZapis ..> Roslina               podpis: "zapisuje"
+    Kształt:  PRZERYWANA linia = ZALEŻNOŚĆ
+    Znaczy:   rośliny są parametrem zapisz(...) i wynikiem wczytaj...(),
+              RoslinyZapis nie trzyma ich w polu.
+    Dokąd:    blok 2
+
+--- 7.3 Strzałki wchodzące ---
+
+    BazaRoslin --> RoslinyZapis        patrz [20]  (blok 2)
+
+
+
+#####################################################################
+#                                                                   #
+#   CZĘŚĆ C. LINIE NIEWIDOCZNE                                      #
+#                                                                   #
+#####################################################################
+
+Na końcu pliku .puml są 3 linie z -[hidden]-:
+   CzujnikPAR -[hidden]down- Uprawa
+   StanUrzadzenia -[hidden]down- LicznikKosztow
+   CzujnikTemperaturyGleby -[hidden]down- BazaRoslin
+Na rysunku ich NIE WIDAĆ i NIC NIE ZNACZĄ w UML. Służą tylko do
+ułożenia paczek (rośliny pod czujnikami, koszty pod urządzeniami).
+
+
+
+#####################################################################
+#                                                                   #
+#   CZĘŚĆ D. DO DYSKUSJI                                            #
+#                                                                   #
+#####################################################################
+
+Drobne rzeczy, które może zauważyć prowadzący (nie błędy krytyczne):
+
+1. Powietrze i Pole nie mają setterów, a Symulacja zmienia ich
+   wartości. Notatka mówi tylko, że gettery są pominięte. Albo dopisać
+   "gettery i settery pomijamy", albo dodać metody typu zmienTemperature().
+
+2. Wyjątki (NiedozwolonaOperacjaException, NiepoprawnaRoslinaException)
+   nie pokazują klasy bazowej - extends RuntimeException czy Exception?
+
+3. Podpis "rosnie na" przy Pole -> Uprawa ([18]) czyta się na odwrót
+   ("Pole rośnie na Uprawie"). Lepiej "ma" albo "na polu rośnie".
+
+4. BazaRoslin o-- Roslina ([19]) - agregacja czy kompozycja? Baza sama
+   robi new Roslina, co sugeruje kompozycję; ale rośliny są używane
+   dalej przez Uprawy, co broni agregacji. Warto mieć argument gotowy.
+
+5. Podpis "zapisz()" przy BazaRoslin -> RoslinyZapis ([20]) to nazwa
+   metody, a nie relacji - lepiej np. "zapisuje przez".
+
+6. Bezpiecznik.sprawdz(List<Urzadzenie>) używa Urzadzenia jako
+   parametru, ale nie ma strzałki zależności Bezpiecznik ..> Urzadzenie.
+   Można dorysować albo zostawić (oba w jednej paczce, widać to
+   z sygnatury).
+
+7. W sekwencjach błędy wracają jako "error(powod)" / "błąd: ...",
+   a w diagramie klas jako wyjątki. Warto dopisać w sekwencjach
+   notatkę "błąd = wyjątek", żeby było spójnie.
