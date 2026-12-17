@@ -1,0 +1,61 @@
+@startuml
+title Przypisz uprawę do pola
+
+actor "Użytkownik" as User
+participant ":Szklarnia" as Szklarnia
+participant ":BazaRoslin" as Baza
+participant ":Pole" as Pole
+participant ":Uprawa" as Uprawa
+participant ":Sterownik" as Sterownik
+
+User -> Szklarnia : przypiszUprawe(x, y, nazwaRosliny)
+activate Szklarnia
+
+Szklarnia -> Pole : czyPuste()
+activate Pole
+Pole --> Szklarnia : true / false
+deactivate Pole
+
+alt pole zajęte
+    Szklarnia --> User : błąd: "pole jest zajęte"
+else pole puste
+    Szklarnia -> Baza : znajdz(nazwaRosliny)
+    activate Baza
+        note right of Baza
+        BazaRoslin zawiera zarówno
+        rośliny podstawowe jak i te
+        dodane przez użytkownika
+        end note
+    Baza --> Szklarnia : roslina
+    deactivate Baza
+    Szklarnia -> Szklarnia : czyJestWspolnyZakres(roslina)
+    note right of Szklarnia
+        porównuje wymagania co do powietrza
+        nowej rośliny i obecnych upraw
+    end note
+
+    Szklarnia -> Pole : posadz(roslina)
+    activate Pole
+    create Uprawa
+    Pole -> Uprawa : new Uprawa(roslina)
+    activate Uprawa
+    Uprawa --> Pole : uprawa
+    deactivate Uprawa
+    Pole --> Szklarnia : ACK
+    deactivate Pole
+
+    opt brak wspólnego zakresu wymagań z innymi roślinami
+        Szklarnia -> Sterownik : dodajAlert(alert)
+        activate Sterownik
+        note right of Sterownik
+            alert typu KONFLIKT_WYMAGAN:
+            "rośliny mają sprzeczne wymagania"
+        end note
+        Sterownik --> Szklarnia : ACK
+        deactivate Sterownik
+    end
+
+    Szklarnia --> User : "posadzono roślinę"
+end
+deactivate Szklarnia
+@enduml
