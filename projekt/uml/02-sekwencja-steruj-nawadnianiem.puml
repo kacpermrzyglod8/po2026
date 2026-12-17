@@ -1,0 +1,135 @@
+@startuml
+title Steruj nawadnianiem (tryb automatyczny)
+
+actor Zegar
+participant ":Szklarnia" as Szklarnia
+participant ":Sterownik" as Sterownik
+participant ":RegulatorNawadniania" as Regulator
+participant ":ZbiornikWody" as Zbiornik
+participant ":CzujnikWilgotnosciGleby" as Czujnik
+participant ":Pole" as Pole
+participant ":Pompa" as Pompa
+participant ":Zraszacz" as Zraszacz
+
+Zegar -> Szklarnia : wykonajKrok()
+activate Szklarnia
+Szklarnia -> Sterownik : krok(szklarnia)
+activate Sterownik
+Sterownik -> Regulator : reguluj(szklarnia)
+activate Regulator
+note right of Regulator
+    wywoływany tylko
+    w trybie AUTO
+end note
+
+Regulator -> Zbiornik : czyPonizejMinimum()
+activate Zbiornik
+Zbiornik --> Regulator : true / false
+deactivate Zbiornik
+
+alt za mało wody w zbiorniku
+    Regulator -> Pompa : zablokuj()
+    activate Pompa
+    Pompa --> Regulator : ACK
+    deactivate Pompa
+    loop każdy zraszacz
+        Regulator -> Zraszacz : wylacz()
+        activate Zraszacz
+        Zraszacz --> Regulator : ACK
+        deactivate Zraszacz
+    end
+    Regulator -> Sterownik : dodajAlert(alert)
+    activate Sterownik
+    note right of Regulator
+        alert typu NISKI_POZIOM_WODY,
+        znika po dolaniu wody
+
+        dodajAlert() pomija alert, który już jest
+        na liście, więc alerty nie powtarzają się
+        w każdym kroku
+    end note
+    Sterownik --> Regulator : ACK
+    deactivate Sterownik
+else woda jest
+    Regulator -> Pompa : odblokuj()
+    activate Pompa
+    note right of Pompa
+        po dolaniu wody pompa
+        może znowu działać
+    end note
+    Pompa --> Regulator : ACK
+    deactivate Pompa
+
+    loop każde pole z uprawą
+        Regulator -> Czujnik : odczytaj()
+        activate Czujnik
+        Czujnik -> Pole : getWilgotnoscGleby()
+        activate Pole
+        Pole --> Czujnik : wilgotnoscGleby
+        deactivate Pole
+        Czujnik --> Regulator : wilgotnoscGleby
+        deactivate Czujnik
+
+        Regulator -> Pole : getZakresWilgotnosciGleby()
+        activate Pole
+        note right of Pole
+            zakres (min, max), jakiego
+            wymaga roślina na tym polu
+        end note
+        Pole --> Regulator : zakres
+        deactivate Pole
+
+        alt za sucho (wilgotność < min)
+            Regulator -> Pompa : wlacz()
+            activate Pompa
+            Pompa --> Regulator : true / false
+            deactivate Pompa
+            opt pompa działa (true)
+                Regulator -> Zraszacz : wlacz()
+                activate Zraszacz
+                Zraszacz --> Regulator : true / false
+                deactivate Zraszacz
+            end
+            opt pompa lub zraszacz nie działa (false)
+                Regulator -> Sterownik : dodajAlert(alert)
+                activate Sterownik
+                note right of Regulator
+                    alert typu AWARIA_URZADZENIA,
+                    znika po naprawie urządzenia
+                end note
+                Sterownik --> Regulator : ACK
+                deactivate Sterownik
+            end
+        else za mokro (wilgotność > max)
+            Regulator -> Zraszacz : wylacz()
+            activate Zraszacz
+            Zraszacz --> Regulator : ACK
+            deactivate Zraszacz
+        else wilgotność w zakresie
+            note right of Regulator
+                bez zmian:
+                - włączony zraszacz podlewa dalej aż do max
+                - wyłączony czeka, aż wilgotność spadnie poniżej min
+            end note
+        end
+    end
+
+    opt żaden zraszacz nie jest włączony
+        Regulator -> Pompa : wylacz()
+        activate Pompa
+        Pompa --> Regulator : ACK
+        deactivate Pompa
+    end
+end
+
+Regulator --> Sterownik : ACK
+deactivate Regulator
+Sterownik --> Szklarnia : ACK
+deactivate Sterownik
+deactivate Szklarnia
+
+note over Szklarnia, Zraszacz
+    Zużycie wody i nawilżanie gleby liczy klasa Symulacja,
+    tutaj tylko włączamy i wyłączamy urządzenia.
+end note
+@enduml
