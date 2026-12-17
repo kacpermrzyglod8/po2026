@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 skinparam linetype ortho
-skinparam nodesep 35
+skinparam nodesep 20
 skinparam ranksep 55
 skinparam roundCorner 8
 skinparam defaultFontName Arial
@@ -29,7 +29,7 @@ skinparam package {
 skinparam note {
     BackgroundColor #FFFBE6
     BorderColor #D4B94A
-    FontSize 11
+    FontSize 12
 }
 hide empty members
 set separator none
@@ -118,6 +118,36 @@ package "szklarnia" #EAF2FB {
     interface Obserwator {
         + aktualizuj(): void
     }
+
+    note top of Szklarnia
+      <b>Skąd ta klasa?</b> Uczestnik ":Szklarnia"
+      w 02-sekwencja-dodaj-wlasna-rosline.
+      Zwykły obiekt (NIE Singleton): tworzony
+      w SzklarniaApplication i przekazywany
+      kontrolerom - zależności są jawne.
+    
+      <b>Kolejność w wykonajKrok():</b>
+      1. sterownik.krok()
+      2. bezpiecznik.sprawdz(), false = alert BEZPIECZNIK
+      3. symulacja.krok()
+      4. powiadomObserwatorow()
+    
+      Zwykłe gettery pomijamy, pokazujemy głównie
+      te, których używają sekwencje.
+    end note
+
+    note bottom of NiedozwolonaOperacjaException
+      Błąd przy sadzeniu ("pole jest zajęte"),
+      przy ręcznym przełączaniu urządzenia
+      ("włącz tryb ręczny") i przy zmniejszaniu szklarni,
+      gdy na usuwanym polu coś rośnie
+      ("najpierw usuń uprawę"). Łapana w GUI.
+    end note
+
+    note bottom of Pole
+      usunUprawe() wyłącza też zraszacz i lampę,
+      bo regulatory pomijają puste pola.
+    end note
 }
 
 package "szklarnia.rosliny" #EAF7EA {
@@ -177,6 +207,33 @@ package "szklarnia.rosliny" #EAF7EA {
     class NiepoprawnaRoslinaException {
         + NiepoprawnaRoslinaException(powod: String)
     }
+
+    note bottom of Zakres
+      <b>czescWspolna()</b> = (większe min, mniejsze max).
+      20-28 i 10-16 daje min 20, max 16, czyli
+      czyPoprawny() = false: brak części wspólnej.
+      Sterownik dąży wtedy do srodek() = 18.
+    
+      <b>Wymagania są poprawne</b>, gdy min <= max,
+      procenty 0-100, czas wzrostu > 0.
+    end note
+
+    note bottom of Uprawa
+      <b>Roslina vs Uprawa</b>: Roslina to gatunek
+      z bazy (jeden "Pomidor"), Uprawa to konkretny
+      egzemplarz rosnący na polu - ma własny
+      postęp wzrostu i kondycję.
+      Gotowa (czyGotowa) albo obumarła (kondycja 0)
+      już nie rośnie i czeka, aż użytkownik ją usunie.
+    end note
+
+    note bottom of NiepoprawnaRoslinaException
+      <b>Skąd te metody?</b> Strzałki z sekwencji
+      "Dodaj własną roślinę": dodajWlasna(),
+      czyIstnieje(), czyPoprawne().
+      Błąd (nazwa zajęta / złe dane) =
+      NiepoprawnaRoslinaException, łapana w GUI.
+    end note
 }
 
 package "szklarnia.czujniki" #FFF3E3 {
@@ -218,6 +275,12 @@ package "szklarnia.czujniki" #FFF3E3 {
         - Pole pole
         + odczytaj(): double
     }
+
+    note right of Czujnik
+      Każdy czujnik trzyma referencję do tego, co mierzy
+      (Powietrze, Pole albo ZbiornikWody) i z niego czyta
+      w odczytaj() - tak czujnik "odczytuje symulację".
+    end note
 }
 
 package "szklarnia.urzadzenia" #F3ECFB {
@@ -291,6 +354,12 @@ package "szklarnia.urzadzenia" #F3ECFB {
         + dopasujLimit(liczbaPol: int): void
         + czyWlaczony(): boolean
     }
+
+    note bottom of Bezpiecznik
+      Limitu nie ustawia użytkownik. ustawRozmiar()
+      woła dopasujLimit(): 1000 W + 125 W na pole,
+      bo każde pole ma własną lampę.
+    end note
 }
 
 package "szklarnia.sterowanie" #FDEDED {
@@ -368,6 +437,43 @@ package "szklarnia.sterowanie" #FDEDED {
         POZAR
         KONFLIKT_WYMAGAN
     }
+
+    note bottom of Sterownik
+      Co krok najpierw RegulatorPozarowy, potem
+      reguluj() na pozostałych (polimorfizm).
+      Pozostałe pomijamy w trybie RECZNY, przy
+      wyłączonym bezpieczniku i podczas alarmu.
+    end note
+
+    note bottom of Alert
+      equals() porównuje typ i komunikat, więc
+      dodajAlert() nie doda drugiego takiego samego.
+      usunAlert() woła Szklarnia, gdy przyczyna znika:
+      dolejWode(), napraw(), wlaczBezpiecznik(),
+      skasujAlarmPozarowy(), usunUprawe().
+      Alertów nie zapisujemy do pliku.
+    end note
+
+    note bottom of Symulacja
+      <b>Skąd ta klasa?</b> Przypadek "Upływ czasu".
+      Krok to 10 minut w szklarni, Zegar woła go co 1 s.
+      Od pory dnia zależy światło słońca na polach.
+      O północy: koszty.nowyDzien() i zerowanie
+      dzisiejszaDawkaPAR na każdym polu.
+      Dym: losujPozar() albo przycisk "Symuluj pożar",
+      potem z każdym krokiem go ubywa.
+    end note
+
+    note bottom of RegulatorWentylacji
+      Pilnuje temperatury, a przy zbyt wilgotnym
+      powietrzu włącza wentylator.
+      CO2 tylko pokazujemy, nic go nie reguluje.
+    end note
+
+    note bottom of RegulatorOswietlenia
+      Włącza lampę, gdy dzisiejszaDawkaPAR pola
+      jest mniejsza niż dziennaDawkaPAR rośliny.
+    end note
 }
 
 package "szklarnia.koszty" #F1F1F1 {
@@ -390,6 +496,12 @@ package "szklarnia.koszty" #F1F1F1 {
         + przywroc(energiaKWh: double, wodaM3: double, dni: int): void
         + podsumowanie(powierzchniaM2: double): double
     }
+
+    note bottom of Cennik
+      Użytkownik ustawia osobno każdą z trzech wartości.
+      Na start: prąd 1 zł/kWh, woda 12 zł/m3,
+      opłata dzienna 0,50 zł za m2.
+    end note
 }
 
 package "szklarnia.zapis" #E8F6F6 {
@@ -437,6 +549,16 @@ package "szklarnia.zapis" #E8F6F6 {
         + double postepWzrostu
         + double kondycja
     }
+
+    note bottom of PoleDane
+      Zapis płaski: zamiast całego obiektu Roslina
+      zapisujemy tylko nazwaRosliny - przy wczytaniu
+      szukamy jej w BazaRoslin (brak duplikatów).
+      Urządzenia rozpoznajemy po nazwie (np. "lampa-2-3"),
+      koszty zapisujemy jako liczby, a nie cały LicznikKosztow.
+      Wczytanie: przypiszUprawe(), potem przywroc() na uprawie.
+      Dzięki temu alert KONFLIKT_WYMAGAN powstaje od nowa.
+    end note
 }
 
 ' =====================================================================
@@ -446,7 +568,7 @@ package "szklarnia.zapis" #E8F6F6 {
 ' --- szklarnia i jej części ---
 Szklarnia "1" *-- "1..*" Pole : sklada sie z
 Szklarnia "1" *-- "1" Powietrze
-Szklarnia "1" *-right- "5" Czujnik : wspolne
+Szklarnia "1" *-- "5" Czujnik : wspolne
 Szklarnia "1" *-- "1" Wentylator
 Szklarnia "1" *-- "1" Pompa
 Szklarnia "1" *-- "1" Syrena
@@ -525,132 +647,7 @@ RoslinyZapis ..> Roslina : zapisuje
 
 ' --- tylko uklad rysunku (niewidoczne linie): rosliny i zapis pod czujnikami ---
 CzujnikPAR -[hidden]down- Uprawa
+StanUrzadzenia -[hidden]down- LicznikKosztow
 CzujnikTemperaturyGleby -[hidden]down- BazaRoslin
-
-' =====================================================================
-'  NOTATKI - skad ta klasa / decyzje projektowe
-' =====================================================================
-
-note top of Szklarnia
-  <b>Skąd ta klasa?</b> Uczestnik ":Szklarnia"
-  w 02-sekwencja-dodaj-wlasna-rosline.
-  Zwykły obiekt (NIE Singleton): tworzony
-  w SzklarniaApplication i przekazywany
-  kontrolerom - zależności są jawne.
-
-  <b>Kolejność w wykonajKrok():</b>
-  1. sterownik.krok()
-  2. bezpiecznik.sprawdz(), false = alert BEZPIECZNIK
-  3. symulacja.krok()
-  4. powiadomObserwatorow()
-
-  Zwykłe gettery pomijamy, pokazujemy głównie
-  te, których używają sekwencje.
-end note
-
-note bottom of NiedozwolonaOperacjaException
-  Błąd przy sadzeniu ("pole jest zajęte"),
-  przy ręcznym przełączaniu urządzenia
-  ("włącz tryb ręczny") i przy zmniejszaniu szklarni,
-  gdy na usuwanym polu coś rośnie
-  ("najpierw usuń uprawę"). Łapana w GUI.
-end note
-
-note bottom of Cennik
-  Użytkownik ustawia osobno każdą z trzech wartości.
-  Na start: prąd 1 zł/kWh, woda 12 zł/m3,
-  opłata dzienna 0,50 zł za m2.
-end note
-
-note bottom of Bezpiecznik
-  Limitu nie ustawia użytkownik. ustawRozmiar()
-  woła dopasujLimit(): 1000 W + 125 W na pole,
-  bo każde pole ma własną lampę.
-end note
-
-note bottom of Pole
-  usunUprawe() wyłącza też zraszacz i lampę,
-  bo regulatory pomijają puste pola.
-end note
-
-note bottom of Zakres
-  <b>czescWspolna()</b> = (większe min, mniejsze max).
-  20-28 i 10-16 daje min 20, max 16, czyli
-  czyPoprawny() = false: brak części wspólnej.
-  Sterownik dąży wtedy do srodek() = 18.
-
-  <b>Wymagania są poprawne</b>, gdy min <= max,
-  procenty 0-100, czas wzrostu > 0.
-end note
-
-note bottom of Uprawa
-  <b>Roslina vs Uprawa</b>: Roslina to gatunek
-  z bazy (jeden "Pomidor"), Uprawa to konkretny
-  egzemplarz rosnący na polu - ma własny
-  postęp wzrostu i kondycję.
-  Gotowa (czyGotowa) albo obumarła (kondycja 0)
-  już nie rośnie i czeka, aż użytkownik ją usunie.
-end note
-
-note bottom of NiepoprawnaRoslinaException
-  <b>Skąd te metody?</b> Strzałki z sekwencji
-  "Dodaj własną roślinę": dodajWlasna(),
-  czyIstnieje(), czyPoprawne().
-  Błąd (nazwa zajęta / złe dane) =
-  NiepoprawnaRoslinaException, łapana w GUI.
-end note
-
-note bottom of Sterownik
-  Co krok najpierw RegulatorPozarowy, potem
-  reguluj() na pozostałych (polimorfizm).
-  Pozostałe pomijamy w trybie RECZNY, przy
-  wyłączonym bezpieczniku i podczas alarmu.
-end note
-
-note bottom of Alert
-  equals() porównuje typ i komunikat, więc
-  dodajAlert() nie doda drugiego takiego samego.
-  usunAlert() woła Szklarnia, gdy przyczyna znika:
-  dolejWode(), napraw(), wlaczBezpiecznik(),
-  skasujAlarmPozarowy(), usunUprawe().
-  Alertów nie zapisujemy do pliku.
-end note
-
-note bottom of PoleDane
-  Zapis płaski: zamiast całego obiektu Roslina
-  zapisujemy tylko nazwaRosliny - przy wczytaniu
-  szukamy jej w BazaRoslin (brak duplikatów).
-  Urządzenia rozpoznajemy po nazwie (np. "lampa-2-3"),
-  koszty zapisujemy jako liczby, a nie cały LicznikKosztow.
-  Wczytanie: przypiszUprawe(), potem przywroc() na uprawie.
-  Dzięki temu alert KONFLIKT_WYMAGAN powstaje od nowa.
-end note
-
-note bottom of Symulacja
-  <b>Skąd ta klasa?</b> Przypadek "Upływ czasu".
-  Krok to 10 minut w szklarni, Zegar woła go co 1 s.
-  Od pory dnia zależy światło słońca na polach.
-  O północy: koszty.nowyDzien() i zerowanie
-  dzisiejszaDawkaPAR na każdym polu.
-  Dym: losujPozar() albo przycisk "Symuluj pożar",
-  potem z każdym krokiem go ubywa.
-end note
-
-note bottom of RegulatorWentylacji
-  Pilnuje temperatury, a przy zbyt wilgotnym
-  powietrzu włącza wentylator.
-  CO2 tylko pokazujemy, nic go nie reguluje.
-end note
-
-note bottom of RegulatorOswietlenia
-  Włącza lampę, gdy dzisiejszaDawkaPAR pola
-  jest mniejsza niż dziennaDawkaPAR rośliny.
-end note
-
-note right of Czujnik
-  Każdy czujnik trzyma referencję do tego, co mierzy
-  (Powietrze, Pole albo ZbiornikWody) i z niego czyta
-  w odczytaj() - tak czujnik "odczytuje symulację".
-end note
 
 @enduml
