@@ -19,8 +19,8 @@ Sterownik -> Regulator : reguluj(szklarnia)
 activate Regulator
 note right of Regulator
     wywoływany tylko
-    w trybie AUTO i przy
-    włączonym bezpieczniku
+    w trybie AUTO, przy włączonym
+    bezpieczniku i bez alarmu
 end note
 
 Regulator -> Zbiornik : czyPonizejMinimum()
