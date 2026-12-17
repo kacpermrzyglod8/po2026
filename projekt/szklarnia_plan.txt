@@ -98,7 +98,7 @@ koszty:
     -bez pracowników
 
 dym:
-    -alarm wyłącza wentylator i lampy, użytkownik kasuje alarm
+    -alarm wyłącza wszystkie urządzenia i włącza syrenę, użytkownik kasuje alarm
 
 zbiornik wody:
     -użytkownik dolewa wodę przyciskiem

@@ -312,27 +312,22 @@ package "szklarnia.sterowanie" #FDEDED {
 
     interface Regulator {
         + reguluj(s: Szklarnia): void
-        + czyDzialaPodczasAlarmu(): boolean
     }
 
     class RegulatorNawadniania {
         + reguluj(s: Szklarnia): void
-        + czyDzialaPodczasAlarmu(): boolean
     }
     class RegulatorOswietlenia {
         + reguluj(s: Szklarnia): void
-        + czyDzialaPodczasAlarmu(): boolean
     }
     class RegulatorWentylacji {
         + reguluj(s: Szklarnia): void
-        + czyDzialaPodczasAlarmu(): boolean
         - wspolnyZakresTemperatury(s: Szklarnia): Zakres
         - temperaturaDocelowa(s: Szklarnia): double
     }
     class RegulatorPozarowy {
         - boolean alarmAktywny
         + reguluj(s: Szklarnia): void
-        + czyDzialaPodczasAlarmu(): boolean
         + czyAlarmAktywny(): boolean
         + skasujAlarm(): void
     }
@@ -608,10 +603,8 @@ end note
 note bottom of Sterownik
   Co krok najpierw RegulatorPozarowy, potem
   reguluj() na pozostałych (polimorfizm).
-  Pozostałe pomijamy w trybie RECZNY i przy
-  wyłączonym bezpieczniku. Podczas alarmu
-  działa z nich tylko RegulatorNawadniania
-  (czyDzialaPodczasAlarmu() = true).
+  Pozostałe pomijamy w trybie RECZNY, przy
+  wyłączonym bezpieczniku i podczas alarmu.
 end note
 
 note bottom of Alert

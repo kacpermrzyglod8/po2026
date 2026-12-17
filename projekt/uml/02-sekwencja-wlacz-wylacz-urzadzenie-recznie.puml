@@ -27,7 +27,7 @@ Sterownik -> Regulator : czyAlarmAktywny()
 activate Regulator
 note right of Regulator
     podczas alarmu nie można
-    włączyć wentylatora ani lamp
+    przełączać żadnych urządzeń
 end note
 Regulator --> Sterownik : true / false
 deactivate Regulator
@@ -60,7 +60,7 @@ alt tryb AUTO
     Szklarnia --> User : błąd: "włącz tryb ręczny"
 else bezpiecznik wyłączony
     Szklarnia --> User : błąd: "bezpiecznik jest wyłączony"
-else trwa alarm, a urządzenie to wentylator lub lampa
+else trwa alarm
     Szklarnia --> User : błąd: "trwa alarm pożarowy"
 else urządzenie jest włączone
     Szklarnia -> Urzadzenie : wylacz()
