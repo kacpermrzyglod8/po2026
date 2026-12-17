@@ -1,0 +1,78 @@
+@startuml
+<style>
+document {
+    Margin 5 20 5 20
+}
+</style>
+
+title Uruchom alarm pożarowy
+
+actor Zegar
+participant ":Szklarnia" as Szklarnia
+participant ":Sterownik" as Sterownik
+participant ":RegulatorPozarowy" as Regulator
+participant ":CzujnikDymu" as Czujnik
+participant ":Powietrze" as Powietrze
+participant ":Syrena" as Syrena
+participant ":Wentylator" as Wentylator
+participant ":Lampa" as Lampa
+
+Zegar -> Szklarnia : wykonajKrok()
+activate Szklarnia
+Szklarnia -> Sterownik : krok(szklarnia)
+activate Sterownik
+Sterownik -> Regulator : reguluj(szklarnia)
+activate Regulator
+
+Regulator -> Czujnik : czyWykrytoDym()
+activate Czujnik
+Czujnik -> Powietrze : getPoziomDymu()
+activate Powietrze
+Powietrze --> Czujnik : poziomDymu
+deactivate Powietrze
+Czujnik --> Regulator : true / false
+deactivate Czujnik
+
+opt wykryto dym i alarm nie jest jeszcze aktywny
+    note right of Regulator
+        zapamiętuje, że alarm trwa
+        (alarmAktywny = true)
+    end note
+    Regulator -> Syrena : wlacz()
+    activate Syrena
+    Syrena --> Regulator : ACK
+    deactivate Syrena
+    Regulator -> Wentylator : wylacz()
+    activate Wentylator
+    Wentylator --> Regulator : ACK
+    deactivate Wentylator
+    loop każda lampa
+        Regulator -> Lampa : wylacz()
+        activate Lampa
+        Lampa --> Regulator : ACK
+        deactivate Lampa
+    end
+    Regulator -> Sterownik : dodajAlert(alert)
+    activate Sterownik
+    note right of Regulator
+        alert typu POZAR: "wykryto dym"
+    end note
+    Sterownik --> Regulator : ACK
+    deactivate Sterownik
+    note over Regulator, Lampa
+        Alarm trwa, dopóki użytkownik go nie skasuje.
+        Do tego czasu wentylator i lampy zostają wyłączone.
+    end note
+end
+
+Regulator --> Sterownik : ACK
+deactivate Regulator
+Sterownik --> Szklarnia : ACK
+deactivate Sterownik
+note right of Sterownik
+    te dwa ACK oznaczają tylko koniec metod
+    reguluj() i krok(), wracają zawsze,
+    także gdy nie wykryto dymu
+end note
+deactivate Szklarnia
+@enduml
