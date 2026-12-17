@@ -1,18 +1,44 @@
 @startuml
 title Diagram klas - System szklarni (model)\nwarstwa GUI: 03-diagram-klas-gui.puml
 
+' --- wyglad ---
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
-skinparam nodesep 25
-skinparam ranksep 60
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam roundCorner 8
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam titleFontSize 22
+skinparam ArrowColor #4A4A4A
+skinparam ArrowFontSize 12
+skinparam ArrowFontColor #333333
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #5A5A5A
+    AttributeFontSize 12
+    FontStyle bold
+}
+skinparam package {
+    FontSize 16
+    FontStyle bold
+    BorderColor #7A7A7A
+}
+skinparam note {
+    BackgroundColor #FFFBE6
+    BorderColor #D4B94A
+    FontSize 11
+}
+hide empty members
 set separator none
 
 ' =====================================================================
 '  MODEL - logika szklarni, nic nie wie o JavaFX
 ' =====================================================================
 
-package "szklarnia" {
+package "szklarnia" #EAF2FB {
 
     class Szklarnia {
         - int szerokosc
@@ -94,7 +120,7 @@ package "szklarnia" {
     }
 }
 
-package "szklarnia.rosliny" {
+package "szklarnia.rosliny" #EAF7EA {
 
     class BazaRoslin {
         - List<Roslina> domyslne
@@ -153,7 +179,7 @@ package "szklarnia.rosliny" {
     }
 }
 
-package "szklarnia.czujniki" {
+package "szklarnia.czujniki" #FFF3E3 {
 
     abstract class Czujnik {
         + {abstract} odczytaj(): double
@@ -194,7 +220,7 @@ package "szklarnia.czujniki" {
     }
 }
 
-package "szklarnia.urzadzenia" {
+package "szklarnia.urzadzenia" #F3ECFB {
 
     abstract class Urzadzenie {
         - String nazwa
@@ -267,7 +293,7 @@ package "szklarnia.urzadzenia" {
     }
 }
 
-package "szklarnia.sterowanie" {
+package "szklarnia.sterowanie" #FDEDED {
 
     class Sterownik {
         - RegulatorPozarowy regulatorPozarowy
@@ -349,7 +375,7 @@ package "szklarnia.sterowanie" {
     }
 }
 
-package "szklarnia.koszty" {
+package "szklarnia.koszty" #F1F1F1 {
 
     class Cennik {
         - double cenaKWh
@@ -371,7 +397,7 @@ package "szklarnia.koszty" {
     }
 }
 
-package "szklarnia.zapis" {
+package "szklarnia.zapis" #E8F6F6 {
 
     class RoslinyZapis {
         - Gson gson
