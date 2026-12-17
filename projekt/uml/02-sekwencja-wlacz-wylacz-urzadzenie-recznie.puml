@@ -1,0 +1,126 @@
+@startuml
+title Włącz/wyłącz urządzenie ręcznie
+
+actor "Użytkownik" as User
+participant ":Szklarnia" as Szklarnia
+participant ":Sterownik" as Sterownik
+participant ":RegulatorPozarowy" as Regulator
+participant ":Bezpiecznik" as Bezpiecznik
+participant ":Urzadzenie" as Urzadzenie
+
+User -> Szklarnia : przelaczUrzadzenie(urzadzenie)
+activate Szklarnia
+
+Szklarnia -> Sterownik : getTryb()
+activate Sterownik
+note right of Sterownik
+    tryb AUTO lub RECZNY,
+    ręcznie można przełączać
+    tylko w trybie RECZNY
+end note
+Sterownik --> Szklarnia : tryb
+deactivate Sterownik
+
+Szklarnia -> Sterownik : czyAlarmAktywny()
+activate Sterownik
+Sterownik -> Regulator : czyAlarmAktywny()
+activate Regulator
+note right of Regulator
+    podczas alarmu nie można
+    włączyć wentylatora ani lamp
+end note
+Regulator --> Sterownik : true / false
+deactivate Regulator
+Sterownik --> Szklarnia : true / false
+deactivate Sterownik
+
+Szklarnia -> Bezpiecznik : czyWlaczony()
+activate Bezpiecznik
+note right of Bezpiecznik
+    wyłączony bezpiecznik = brak prądu,
+    nie można włączyć żadnego urządzenia
+end note
+Bezpiecznik --> Szklarnia : true / false
+deactivate Bezpiecznik
+
+Szklarnia -> Urzadzenie : czyWlaczone()
+activate Urzadzenie
+note right of Urzadzenie
+    włączone urządzenie wyłączymy,
+    a wyłączone włączymy
+end note
+Urzadzenie --> Szklarnia : true / false
+deactivate Urzadzenie
+
+note right of Szklarnia
+    szklarnia od tego momentu ma już odpowiedzi na cztery pytania i decyduje, co zrobić
+end note
+
+alt tryb AUTO
+    Szklarnia --> User : błąd: "włącz tryb ręczny"
+else bezpiecznik wyłączony
+    Szklarnia --> User : błąd: "bezpiecznik jest wyłączony"
+else trwa alarm, a urządzenie to wentylator lub lampa
+    Szklarnia --> User : błąd: "trwa alarm pożarowy"
+else urządzenie jest włączone
+    Szklarnia -> Urzadzenie : wylacz()
+    activate Urzadzenie
+    Urzadzenie --> Szklarnia : ACK
+    deactivate Urzadzenie
+    Szklarnia --> User : "urządzenie wyłączone"
+else urządzenie jest wyłączone
+    Szklarnia -> Urzadzenie : wlacz()
+    activate Urzadzenie
+    Urzadzenie --> Szklarnia : true / false
+    note right of Urzadzenie
+        false = urządzenie
+        jest w stanie AWARIA
+    end note
+    deactivate Urzadzenie
+
+    alt false
+        Szklarnia -> Sterownik : dodajAlert(alert)
+        activate Sterownik
+        note right of Sterownik
+            alert typu AWARIA_URZADZENIA
+        end note
+        Sterownik --> Szklarnia : ACK
+        deactivate Sterownik
+        Szklarnia --> User : błąd: "urządzenie nie działa"
+    else true
+        Szklarnia -> Bezpiecznik : sprawdz(urzadzenia)
+        activate Bezpiecznik
+        note right of Bezpiecznik
+            urządzenie już działa, więc sprawdzamy,
+            czy wszystkie razem nie biorą za dużo prądu:
+            - w limicie: nic nie robi, zwraca true
+            - ponad limit: wyłącza wszystkie
+              urządzenia i zwraca false
+        end note
+        opt przekroczony limit mocy
+            loop każde włączone urządzenie
+                Bezpiecznik -> Urzadzenie : wylacz()
+                activate Urzadzenie
+                Urzadzenie --> Bezpiecznik : ACK
+                deactivate Urzadzenie
+            end
+        end
+        Bezpiecznik --> Szklarnia : true / false
+        deactivate Bezpiecznik
+
+        alt false (przekroczony limit)
+            Szklarnia -> Sterownik : dodajAlert(alert)
+            activate Sterownik
+            note right of Sterownik
+                alert typu BEZPIECZNIK
+            end note
+            Sterownik --> Szklarnia : ACK
+            deactivate Sterownik
+            Szklarnia --> User : błąd: "przekroczono limit mocy"
+        else true (w normie)
+            Szklarnia --> User : "urządzenie włączone"
+        end
+    end
+end
+deactivate Szklarnia
+@enduml
