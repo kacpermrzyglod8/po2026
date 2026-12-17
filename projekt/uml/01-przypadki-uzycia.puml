@@ -20,6 +20,7 @@ package "System szklarni" {
         usecase "Ustaw rozmiar szklarni" as UC_Rozmiar
         usecase "Podziel szklarnię na pola" as UC_Pola
         usecase "Przypisz uprawę do pola" as UC_Uprawa
+        usecase "Usuń uprawę z pola" as UC_UsunUprawe
     }
 
     package "Baza roślin" {
@@ -55,11 +56,12 @@ package "System szklarni" {
         usecase "Napraw urządzenie" as UC_Napraw
         usecase "Włącz bezpiecznik" as UC_Bezpiecznik
         usecase "Skasuj alarm pożarowy" as UC_KasujAlarm
+        usecase "Symuluj pożar" as UC_SymulujPozar
     }
 
     package "Koszty" {
         usecase "Wyświetl podsumowanie kosztów" as UC_Koszty
-        usecase "Ustaw cennik (prąd, woda)" as UC_Cennik
+        usecase "Ustaw cennik\n(prąd, woda, opłata dzienna)" as UC_Cennik
     }
 
     package "Dane" {
@@ -69,8 +71,8 @@ package "System szklarni" {
 }
 
 User --> UC_Rozmiar
-User --> UC_Pola
 User --> UC_Uprawa
+User --> UC_UsunUprawe
 User --> UC_Baza
 User --> UC_DodajRosline
 User --> UC_Odczyty
@@ -81,6 +83,7 @@ User --> UC_Reczne
 User --> UC_Napraw
 User --> UC_Bezpiecznik
 User --> UC_KasujAlarm
+User --> UC_SymulujPozar
 User --> UC_Koszty
 User --> UC_Cennik
 User --> UC_Wczytaj
@@ -90,7 +93,9 @@ UC_Czas <-- Zegar
 UC_Nawadnianie <-- Zegar
 UC_Oswietlenie <-- Zegar
 UC_Wentylacja <-- Zegar
+UC_Czujniki <-- Zegar
 
+UC_Rozmiar .> UC_Pola : <<include>>
 UC_Uprawa .> UC_WybierzRosline : <<include>>
 UC_Czujniki <.. UC_Nawadnianie : <<include>>
 UC_Czujniki <.. UC_Oswietlenie : <<include>>
