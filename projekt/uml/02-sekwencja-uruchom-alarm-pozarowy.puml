@@ -13,9 +13,8 @@ participant ":Sterownik" as Sterownik
 participant ":RegulatorPozarowy" as Regulator
 participant ":CzujnikDymu" as Czujnik
 participant ":Powietrze" as Powietrze
+participant ":Urzadzenie" as Urzadzenie
 participant ":Syrena" as Syrena
-participant ":Wentylator" as Wentylator
-participant ":Lampa" as Lampa
 
 Zegar -> Szklarnia : wykonajKrok()
 activate Szklarnia
@@ -42,20 +41,16 @@ opt wykryto dym i alarm nie jest jeszcze aktywny
         zapamiętuje, że alarm trwa
         (alarmAktywny = true)
     end note
+    loop każde urządzenie
+        Regulator -> Urzadzenie : wylacz()
+        activate Urzadzenie
+        Urzadzenie --> Regulator : ACK
+        deactivate Urzadzenie
+    end
     Regulator -> Syrena : wlacz()
     activate Syrena
-    Syrena --> Regulator : ACK
+    Syrena --> Regulator : true / false
     deactivate Syrena
-    Regulator -> Wentylator : wylacz()
-    activate Wentylator
-    Wentylator --> Regulator : ACK
-    deactivate Wentylator
-    loop każda lampa
-        Regulator -> Lampa : wylacz()
-        activate Lampa
-        Lampa --> Regulator : ACK
-        deactivate Lampa
-    end
     Regulator -> Sterownik : dodajAlert(alert)
     activate Sterownik
     note right of Regulator
@@ -63,9 +58,9 @@ opt wykryto dym i alarm nie jest jeszcze aktywny
     end note
     Sterownik --> Regulator : ACK
     deactivate Sterownik
-    note over Regulator, Lampa
+    note over Regulator, Syrena
         Alarm trwa, dopóki użytkownik go nie skasuje.
-        Do tego czasu wentylator i lampy zostają wyłączone.
+        Do tego czasu działa tylko syrena.
     end note
 end
 
