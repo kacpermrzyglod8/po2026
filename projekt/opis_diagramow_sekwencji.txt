@@ -1,0 +1,42 @@
+OPIS DIAGRAMÓW SEKWENCJI (projekt/uml/02-sekwencja-*.puml)
+==========================================================
+
+1. Dodawanie rośliny (02-sekwencja-dodaj-wlasna-rosline.puml)
+--------------------------------------------------------------
+Użytkownik prosi Szklarnię o dodanie własnej rośliny, a ta przekazuje prośbę do BazaRoslin.
+Baza sprawdza dwie rzeczy: czy roślina o tej nazwie już istnieje i czy podane wymagania mają sens.
+Jeśli coś jest nie tak, błąd z powodem (np. "Pomidor już istnieje") wraca przez Szklarnię do użytkownika.
+Jeśli wszystko gra, Baza tworzy nowy obiekt Roslina, a RoslinyZapis zapisuje rośliny użytkownika do pliku moje-rosliny.json.
+Na koniec użytkownik dostaje komunikat "dodano roślinę".
+
+2. Przypisz uprawę do pola (02-sekwencja-przypisz-uprawe-do-pola.puml)
+-----------------------------------------------------------------------
+Użytkownik wybiera pole (x, y) i roślinę, a Szklarnia najpierw sprawdza, czy pole jest puste.
+Jeśli jest zajęte, zwraca błąd, a jeśli puste, pobiera roślinę z BazaRoslin.
+Szklarnia porównuje wymagania nowej rośliny co do powietrza z wymaganiami roślin, które już rosną.
+Roślina jest sadzona tak czy inaczej: Pole tworzy nowy obiekt Uprawa.
+Jeśli wymagania się wykluczają, Sterownik dostaje alert KONFLIKT_WYMAGAN, ale sadzenie i tak się udaje.
+
+3. Sterowanie nawadnianiem, tryb AUTO (02-sekwencja-steruj-nawadnianiem.puml)
+------------------------------------------------------------------------------
+Co krok Zegar uruchamia łańcuch Szklarnia -> Sterownik -> RegulatorNawadniania.
+Regulator najpierw sprawdza zbiornik.
+Gdy wody jest za mało, blokuje pompę, wyłącza wszystkie zraszacze i dodaje alert NISKI_POZIOM_WODY (ten sam alert nie dubluje się w kolejnych krokach).
+Gdy woda jest, dla każdego pola z uprawą porównuje odczyt wilgotności gleby z zakresem (min, max) rośliny: za sucho oznacza włączenie pompy i zraszacza (przy awarii alert AWARIA_URZADZENIA), za mokro oznacza wyłączenie zraszacza, a w zakresie nic się nie zmienia.
+Jeśli na końcu żaden zraszacz nie pracuje, pompa się wyłącza, a samo zużycie wody liczy osobna klasa Symulacja.
+
+4. Alarm pożarowy (02-sekwencja-uruchom-alarm-pozarowy.puml)
+-------------------------------------------------------------
+Tu też wszystko zaczyna się od kroku Zegara, ale do pracy rusza RegulatorPozarowy.
+Pyta CzujnikDymu, a ten odczytuje poziom dymu z Powietrza.
+Jeśli dym wykryto, a alarm jeszcze nie trwa, Regulator zapamiętuje alarm, włącza syrenę, wyłącza wentylator i wszystkie lampy, a potem dodaje alert POZAR.
+Alarm trwa, dopóki użytkownik go nie skasuje, i do tego czasu wentylator i lampy zostają wyłączone.
+Końcowe ACK oznaczają tylko zakończenie metod i wracają zawsze, także wtedy, gdy dymu nie było.
+
+5. Ręczne włączanie/wyłączanie urządzenia (02-sekwencja-wlacz-wylacz-urzadzenie-recznie.puml)
+---------------------------------------------------------------------------------------------
+Użytkownik chce przełączyć urządzenie, a Szklarnia najpierw zbiera odpowiedzi na cztery pytania: jaki jest tryb, czy trwa alarm, czy bezpiecznik jest włączony i czy urządzenie teraz działa.
+Błąd dostaje się w trzech przypadkach: tryb AUTO, wyłączony bezpiecznik albo próba ruszenia wentylatora lub lampy w trakcie alarmu.
+Włączone urządzenie po prostu się wyłącza.
+Przy włączaniu: jeśli urządzenie ma awarię, wpada alert AWARIA_URZADZENIA.
+Jeśli się włączyło, Bezpiecznik sprawdza łączny pobór mocy i przy przekroczeniu limitu wyłącza wszystkie urządzenia, a do tego dochodzi alert BEZPIECZNIK.
