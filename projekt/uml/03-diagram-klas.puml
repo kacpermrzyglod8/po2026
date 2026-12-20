@@ -1,5 +1,5 @@
 @startuml
-title Diagram klas - System szklarni (model)\nwarstwa GUI: 03-diagram-klas-gui.puml
+title Diagram klas
 
 ' --- wyglad ---
 skinparam shadowing false
@@ -35,7 +35,7 @@ hide empty members
 set separator none
 
 ' =====================================================================
-'  MODEL - logika szklarni, nic nie wie o JavaFX
+'  MODEL - logika szklarni
 ' =====================================================================
 
 package "szklarnia" #EAF2FB {
@@ -78,6 +78,17 @@ package "szklarnia" #EAF2FB {
         + getKoszty(): LicznikKosztow
         + getWszystkieUrzadzenia(): List<Urzadzenie>
         + getPowierzchniaM2(): double
+        + getSzerokosc(): int
+        + getWysokosc(): int
+        + getPola(): List<Pole>
+        + getPowietrze(): Powietrze
+        + getWentylator(): Wentylator
+        + getPompa(): Pompa
+        + getSyrena(): Syrena
+        + getZbiornik(): ZbiornikWody
+        + getBezpiecznik(): Bezpiecznik
+        + getSterownik(): Sterownik
+        + getSymulacja(): Symulacja
         + subskrybujObserwatora(o: Obserwator): void
         - czyJestWspolnyZakres(roslina: Roslina): boolean
         - powiadomObserwatorow(): void
@@ -100,6 +111,18 @@ package "szklarnia" #EAF2FB {
         + getUprawa(): Uprawa
         + getWilgotnoscGleby(): double
         + getZakresWilgotnosciGleby(): Zakres
+        + getX(): int
+        + getY(): int
+        + getTemperaturaGleby(): double
+        + getSwiatloPAR(): double
+        + getDzisiejszaDawkaPAR(): double
+        + getZraszacz(): Zraszacz
+        + getLampa(): Lampa
+        + getCzujniki(): List<Czujnik>
+        + setWilgotnoscGleby(wilgotnoscGleby: double): void
+        + setTemperaturaGleby(temperaturaGleby: double): void
+        + setSwiatloPAR(swiatloPAR: double): void
+        + setDzisiejszaDawkaPAR(dzisiejszaDawkaPAR: double): void
     }
 
     class Powietrze {
@@ -109,6 +132,13 @@ package "szklarnia" #EAF2FB {
         - double poziomDymu
         + getPoziomDymu(): double
         + dodajDym(ilosc: double): void
+        + getTemperatura(): double
+        + getWilgotnosc(): double
+        + getStezenieCO2(): double
+        + setTemperatura(temperatura: double): void
+        + setWilgotnosc(wilgotnosc: double): void
+        + setStezenieCO2(stezenieCO2: double): void
+        + setPoziomDymu(poziomDymu: double): void
     }
 
     class NiedozwolonaOperacjaException {
@@ -122,18 +152,12 @@ package "szklarnia" #EAF2FB {
     note top of Szklarnia
       <b>Skąd ta klasa?</b> Uczestnik ":Szklarnia"
       w 02-sekwencja-dodaj-wlasna-rosline.
-      Zwykły obiekt (NIE Singleton): tworzony
-      w SzklarniaApplication i przekazywany
-      kontrolerom - zależności są jawne.
     
       <b>Kolejność w wykonajKrok():</b>
       1. sterownik.krok()
       2. bezpiecznik.sprawdz(), false = alert BEZPIECZNIK
       3. symulacja.krok()
       4. powiadomObserwatorow()
-    
-      Zwykłe gettery pomijamy, pokazujemy głównie
-      te, których używają sekwencje.
     end note
 
     note bottom of NiedozwolonaOperacjaException
@@ -141,7 +165,7 @@ package "szklarnia" #EAF2FB {
       przy ręcznym przełączaniu urządzenia
       ("włącz tryb ręczny") i przy zmniejszaniu szklarni,
       gdy na usuwanym polu coś rośnie
-      ("najpierw usuń uprawę"). Łapana w GUI.
+      ("najpierw usuń uprawę").
     end note
 
     note bottom of Pole
@@ -171,6 +195,7 @@ package "szklarnia.rosliny" #EAF7EA {
         + Roslina(nazwa: String, gatunek: String, wymagania: Wymagania)
         + getNazwa(): String
         + getWymagania(): Wymagania
+        + getGatunek(): String
     }
 
     class Wymagania {
@@ -180,6 +205,12 @@ package "szklarnia.rosliny" #EAF7EA {
         - Zakres temperaturaGleby
         - double dziennaDawkaPAR
         - int czasWzrostuDni
+        + getTemperaturaPowietrza(): Zakres
+        + getWilgotnoscPowietrza(): Zakres
+        + getWilgotnoscGleby(): Zakres
+        + getTemperaturaGleby(): Zakres
+        + getDziennaDawkaPAR(): double
+        + getCzasWzrostuDni(): int
     }
 
     class Zakres {
@@ -202,6 +233,9 @@ package "szklarnia.rosliny" #EAF7EA {
         + czyGotowa(): boolean
         + czyObumarla(): boolean
         + przywroc(postepWzrostu: double, kondycja: double): void
+        + getRoslina(): Roslina
+        + getPostepWzrostu(): double
+        + getKondycja(): double
     }
 
     class NiepoprawnaRoslinaException {
@@ -232,7 +266,7 @@ package "szklarnia.rosliny" #EAF7EA {
       "Dodaj własną roślinę": dodajWlasna(),
       czyIstnieje(), czyPoprawne().
       Błąd (nazwa zajęta / złe dane) =
-      NiepoprawnaRoslinaException, łapana w GUI.
+      NiepoprawnaRoslinaException.
     end note
 }
 
@@ -298,6 +332,9 @@ package "szklarnia.urzadzenia" #F3ECFB {
         + czyDziala(): boolean
         + czyWlaczone(): boolean
         + getAktualnyPoborMocy(): double
+        + getNazwa(): String
+        + getStan(): StanUrzadzenia
+        + getPoborWodyL(): double
     }
 
     interface Regulowane {
@@ -319,6 +356,7 @@ package "szklarnia.urzadzenia" #F3ECFB {
         + ustawMoc(procent: int): void
         + getMoc(): int
         + ustawKierunek(k: KierunekPracy): void
+        + getKierunek(): KierunekPracy
     }
     class Lampa {
         - int moc
@@ -344,6 +382,8 @@ package "szklarnia.urzadzenia" #F3ECFB {
         + pobierz(ilosc: double): boolean
         + dolej(ilosc: double): void
         + czyPonizejMinimum(): boolean
+        + getPoziom(): double
+        + getPojemnoscMax(): double
     }
 
     class Bezpiecznik {
@@ -410,6 +450,7 @@ package "szklarnia.sterowanie" #FDEDED {
         - int minutaDnia
         + krok(s: Szklarnia): void
         + getNumerKroku(): long
+        + getMinutaDnia(): int
         - przesunCzas(s: Szklarnia): void
         - aktualizujPowietrze(s: Szklarnia): void
         - aktualizujPola(s: Szklarnia): void
@@ -423,6 +464,9 @@ package "szklarnia.sterowanie" #FDEDED {
         - String komunikat
         - long krokSymulacji
         + equals(o: Object): boolean
+        + getTyp(): TypAlertu
+        + getKomunikat(): String
+        + getKrokSymulacji(): long
     }
 
     enum TrybPracy {
@@ -460,7 +504,7 @@ package "szklarnia.sterowanie" #FDEDED {
       Od pory dnia zależy światło słońca na polach.
       O północy: koszty.nowyDzien() i zerowanie
       dzisiejszaDawkaPAR na każdym polu.
-      Dym: losujPozar() albo przycisk "Symuluj pożar",
+      Dym: losujPozar() albo symulujPozar() ze Szklarni,
       potem z każdym krokiem go ubywa.
     end note
 
@@ -483,6 +527,9 @@ package "szklarnia.koszty" #F1F1F1 {
         - double cenaM3Wody
         - double oplataDziennaZaM2
         + Cennik(cenaKWh: double, cenaM3Wody: double, oplataDziennaZaM2: double)
+        + getCenaKWh(): double
+        + getCenaM3Wody(): double
+        + getOplataDziennaZaM2(): double
     }
 
     class LicznikKosztow {
@@ -495,6 +542,10 @@ package "szklarnia.koszty" #F1F1F1 {
         + ustawCennik(cennik: Cennik): void
         + przywroc(energiaKWh: double, wodaM3: double, dni: int): void
         + podsumowanie(powierzchniaM2: double): double
+        + getCennik(): Cennik
+        + getZuzytaEnergiaKWh(): double
+        + getZuzytaWodaM3(): double
+        + getDni(): int
     }
 
     note bottom of Cennik
@@ -589,7 +640,7 @@ Pole "1" *-- "1" Lampa
 
 ' --- rosliny ---
 BazaRoslin "1" o-- "*" Roslina : domyslne + uzytkownika
-BazaRoslin -right-> RoslinyZapis : zapisz()
+BazaRoslin "1" -right-> "1" RoslinyZapis : zapisz()
 BazaRoslin ..> NiepoprawnaRoslinaException : rzuca
 Uprawa "*" --> "1" Roslina : jakiego gatunku
 Roslina "1" *-- "1" Wymagania
@@ -606,9 +657,15 @@ Czujnik <|-down- CzujnikTemperaturyGleby
 Czujnik <|-down- CzujnikWilgotnosciGleby
 Czujnik <|-down- CzujnikPAR
 
-' kazdy czujnik trzyma referencje do tego, co mierzy (pole w klasie);
-' pokazujemy jedna przykladowa strzalke, zeby nie zasmiecac diagramu
-CzujnikDymu --> Powietrze : odczytuje
+' --- czujniki: kazdy trzyma referencje do tego, co mierzy (pole w klasie) ---
+Powietrze "1" <-- "1" CzujnikTemperaturyPowietrza : odczytuje
+Powietrze "1" <-- "1" CzujnikWilgotnosciPowietrza : odczytuje
+Powietrze "1" <-- "1" CzujnikCO2 : odczytuje
+Powietrze "1" <-- "1" CzujnikDymu : odczytuje
+ZbiornikWody "1" <-- "1" CzujnikPoziomuWody : odczytuje
+Pole "1" <-- "1" CzujnikTemperaturyGleby : odczytuje
+Pole "1" <-- "1" CzujnikWilgotnosciGleby : odczytuje
+Pole "1" <-- "1" CzujnikPAR : odczytuje
 
 ' --- urzadzenia: dziedziczenie + interfejs ---
 Pompa --|> Urzadzenie
@@ -618,16 +675,16 @@ Lampa --|> Urzadzenie
 Syrena --|> Urzadzenie
 Wentylator ..|> Regulowane
 Lampa ..|> Regulowane
-Urzadzenie --> StanUrzadzenia
-Wentylator --> KierunekPracy
-Pompa --> ZbiornikWody : pobiera wode
+Urzadzenie "*" --> "1" StanUrzadzenia
+Wentylator "1" --> "1" KierunekPracy
+Pompa "1" --> "1" ZbiornikWody : pobiera wode
 
 ' --- sterowanie ---
 Sterownik "1" *-- "3" Regulator : tryb AUTO
 Sterownik "1" *-- "1" RegulatorPozarowy : zawsze
 Sterownik "1" *-- "*" Alert
-Sterownik --> TrybPracy
-Alert --> TypAlertu
+Sterownik "1" --> "1" TrybPracy
+Alert "*" --> "1" TypAlertu
 RegulatorNawadniania ..|> Regulator
 RegulatorOswietlenia ..|> Regulator
 RegulatorWentylacji ..|> Regulator
