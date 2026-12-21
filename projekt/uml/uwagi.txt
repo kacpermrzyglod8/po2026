@@ -1,0 +1,11 @@
+uwagi
+
+!!!! zbic regulatory w jeden żeby nie było tyle klas osobnych
+
+//opcjonalnie
+zbic jako osobna klase i dolozyc typ regulatora jako atrybut np enum w zaleznosci od typu w kodzie reguluj będą rozne zachowania
+
+można to uproscic do jednej klasy urządzenie 
+i wsadzić te wszystkie urządzenia jako typ 
+
+podzielić robote na to co musi być i co może być ewentualnie więcej 
