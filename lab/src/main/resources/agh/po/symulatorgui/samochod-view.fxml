@@ -45,7 +45,7 @@
                    style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
             <!-- Wybór samochodu -->
-            <ComboBox fx:id="samochodComboBox" promptText="Wybierz samochód"
+            <ComboBox fx:id="samochodComboBox" onAction="#onSamochodComboBox" promptText="Wybierz samochód"
                       maxWidth="Infinity"/>
 
             <!-- Parametry bieżące -->
@@ -100,7 +100,10 @@
                 </HBox>
                 <ToggleButton fx:id="sprzegloButton" onAction="#onSprzegloButton" text="Sprzęgło (wciśnij)"
                               maxWidth="Infinity"/>
-                <Button fx:id="gazButton" onAction="#onGazButton" text="Gaz" maxWidth="Infinity"/>
+                <HBox spacing="8">
+                    <Button fx:id="gazMinusButton" onAction="#onGazMinusButton" text="Gaz −" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="gazPlusButton" onAction="#onGazPlusButton" text="Gaz +" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                </HBox>
             </VBox>
 
             <Label fx:id="komunikat" wrapText="true" style="-fx-text-fill: #c0392b;"/>

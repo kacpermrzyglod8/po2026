@@ -11,21 +11,21 @@ public class Main {
         Samochod samochod1 = new Samochod();
 
         samochod.wlacz();
-        System.out.println(samochod);
+        System.out.println(samochod.opisStanu());
 
         sprzeglo.wcisnij();
         skrzynia.zwiekszBieg();
         skrzynia.zwiekszBieg();
         sprzeglo.zwolnij();
-        System.out.println(samochod);
+        System.out.println(samochod.opisStanu());
 
         sprzeglo.wcisnij();
         skrzynia.zmniejszBieg();
         sprzeglo.zwolnij();
         pozycja.aktualizujPozycje(10, 5);
-        System.out.println(samochod);
+        System.out.println(samochod.opisStanu());
 
         samochod.wylacz();
-        System.out.println(samochod);
+        System.out.println(samochod.opisStanu());
     }
 }

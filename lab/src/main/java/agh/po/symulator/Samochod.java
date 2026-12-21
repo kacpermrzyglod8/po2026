@@ -1,6 +1,8 @@
 package agh.po.symulator;
 
 public class Samochod {
+    private String model = "Domyslny";
+    private String nrRejestracyjny = "-";
     private Silnik silnik;
     private SkrzyniaBiegow skrzynia;
     private Pozycja aktualnaPozycja;
@@ -18,6 +20,12 @@ public class Samochod {
         this.aktualnaPozycja = pozycja;
     }
 
+    public Samochod(String model, String nrRejestracyjny, Silnik silnik, SkrzyniaBiegow skrzynia, Pozycja pozycja) {
+        this(silnik, skrzynia, pozycja);
+        this.model = model;
+        this.nrRejestracyjny = nrRejestracyjny;
+    }
+
     public void wlacz() {
         silnik.uruchom();
     }
@@ -27,8 +35,32 @@ public class Samochod {
         skrzynia.zerujBieg();
     }
 
+    public String getModel() {
+        return model;
+    }
+
+    public String getNrRejestracyjny() {
+        return nrRejestracyjny;
+    }
+
+    public Silnik getSilnik() {
+        return silnik;
+    }
+
+    public SkrzyniaBiegow getSkrzynia() {
+        return skrzynia;
+    }
+
+    public Pozycja getAktualnaPozycja() {
+        return aktualnaPozycja;
+    }
+
     @Override
     public String toString() {
+        return model + " " + nrRejestracyjny;
+    }
+
+    public String opisStanu() {
         return "Samochód: obroty silnika = " + silnik.getObroty()
                 + ", bieg = " + skrzynia.getAktBieg()
                 + ", sprzęgło wciśnięte = " + skrzynia.getSprzeglo().stanSprzegla()
